@@ -1,0 +1,42 @@
+name: max_tv
+description: "Client IPTV libre pour Android, Windows et Linux."
+publish_to: 'none'
+version: 0.1.0-beta.1+2
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  file_selector: ^1.1.0
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  material_ui: ^1.14.0
+  media_kit: ^1.2.6
+  media_kit_libs_video: ^1.0.7
+  media_kit_video: ^2.0.1
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  sqlite3: ^3.9.3
+  xml: ^7.2.0
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/art/mark.png
+    - assets/art/japan.png
+    - assets/art/city.png
+    - assets/art/aurora.png
+    - assets/art/dunes.png

@@ -1,0 +1,12 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="A.fr" tvg-name="Autre nom" tvg-logo="https://logos.invalid/a.png" tvg-language="fr" tvg-country="FR" group-title="Info, région",Le journal, en direct
+#EXTVLCOPT:http-user-agent=MaxTV
+https://stream.invalid/a.m3u8?x=1
+#EXTINF:90 tvg-name="Long métrage",
+#EXTGRP:Films
+https://stream.invalid/movie/b.mp4
+#EXTINF:-1 group-title="Séries",S01E03
+https://stream.invalid/episode
+https://stream.invalid/episode
+file:///not-allowed
+#EXTINF:-1,Entrée incomplète

@@ -1,0 +1,45 @@
+name: Bug report (English)
+description: Report a reproducible Max TV problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Remove IPTV credentials, playlist and stream URLs, personal information, and local paths. For vulnerabilities, use private security reporting.
+  - type: input
+    id: version
+    attributes:
+      label: Max TV version or commit
+      placeholder: 0.1.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Android, Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS version and device or architecture
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a synthetic playlist or a mock server when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted logs or screenshots
+      description: Check attachments for visible credentials or stream addresses.

@@ -1,0 +1,45 @@
+name: Signalement de bug (français)
+description: Signaler un problème reproductible dans Max TV
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Ce ticket est public. Retirez les accès IPTV, les URL de playlists et de flux, les informations personnelles et les chemins locaux. Signalez les vulnérabilités en privé.
+  - type: input
+    id: version
+    attributes:
+      label: Version de Max TV ou commit
+      placeholder: 0.1.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Plateforme
+      options: [Android, Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version du système et appareil ou architecture
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes de reproduction
+      description: Utilisez une playlist fictive ou un serveur simulé si possible.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Comportements attendu et observé
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Journaux ou captures anonymisés
+      description: Vérifiez que vos pièces jointes ne montrent aucun identifiant ni aucune adresse de flux.
