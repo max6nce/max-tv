@@ -1,0 +1,139 @@
+name: Max TV beta
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      keep_artifacts:
+        description: Conserver les fichiers de test pendant sept jours dans Actions
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  DART_SUPPRESS_ANALYTICS: 'true'
+  PYTHONUTF8: '1'
+
+jobs:
+  verify:
+    name: Tests et compilation / ${{ matrix.target }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android
+            os: ubuntu-24.04
+          - target: windows
+            os: windows-2022
+          - target: linux
+            os: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - if: matrix.target == 'linux'
+        name: Dépendances Linux et session graphique virtuelle
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev libmpv-dev mpv libepoxy-dev libsecret-1-dev gnome-keyring dbus-x11 xvfb xauth
+      - if: matrix.target == 'android'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: matrix.target == 'android'
+        name: SDK Android et accès à KVM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y acl
+          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: python tool/licenses.py
+      - run: python -m unittest discover -s tool -p "test_*.py"
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+      - if: matrix.target == 'android'
+        name: Parcours M3U et Xtream sur émulateur
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: flutter test integration_test/app_test.dart -d emulator-5554
+      - if: matrix.target == 'android'
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+      - if: matrix.target == 'android'
+        run: android/gradlew -p android :app:releaseModules
+      - if: matrix.target == 'windows'
+        run: flutter test integration_test/app_test.dart -d windows
+      - if: matrix.target == 'windows'
+        run: flutter build windows --release
+      - if: matrix.target == 'linux'
+        name: Parcours du catalogue sous Xvfb avec coffre éphémère
+        run: |
+          dbus-run-session -- xvfb-run -a bash -ec '
+            export XDG_RUNTIME_DIR="$(mktemp -d)"
+            eval "$(openssl rand -hex 32 | gnome-keyring-daemon --unlock --components=secrets)"
+            eval "$(gnome-keyring-daemon --start --components=secrets)"
+            flutter test integration_test/app_test.dart -d linux
+          '
+      - if: matrix.target == 'linux'
+        run: flutter build linux --release
+      - run: git diff --exit-code -- pubspec.lock
+      - run: python tool/distribute.py ${{ matrix.target }}
+      - if: matrix.target == 'windows'
+        name: Générer Max-TV-Setup.exe
+        run: python tool/windows_setup.py
+      - if: matrix.target == 'windows'
+        name: Installer, démarrer et désinstaller sur le runner Windows
+        shell: pwsh
+        run: ./tool/test_windows_setup.ps1
+      - if: matrix.target == 'android'
+        name: Essai de signature avec un certificat jetable
+        run: python tool/sign_android.py --self-test
+      - if: matrix.target == 'linux'
+        run: python tool/distribute.py source
+      - if: github.event_name == 'workflow_dispatch' && inputs.keep_artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Max-TV-${{ matrix.target }}-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  beta-validation:
+    name: Validation Android, Windows et Linux
+    needs: verify
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Exiger le succès des trois plateformes
+        env:
+          MATRIX_RESULT: ${{ needs.verify.result }}
+        run: |
+          if [ "$MATRIX_RESULT" != success ]; then
+            echo "La matrice Android, Windows et Linux doit réussir avant la release."
+            exit 1
+          fi
