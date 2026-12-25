@@ -19,11 +19,11 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   Section section = Section.home;
-  int _revision=0;
+  int _revision = 0;
   Section previous = Section.home;
 
   void select(Section next) => setState(() {
-    if (next == Section.settings && section!=next) previous = section;
+    if (next == Section.settings && section != next) previous = section;
     section = next;
   });
 
@@ -33,7 +33,7 @@ class _ShellState extends State<Shell> {
     final model = widget.library;
     if (section == Section.watching) {
       return WatchingView(
-        key: ValueKey((model.catalog.viewer,_revision)),
+        key: ValueKey((model.catalog.viewer, _revision)),
         catalog: model.catalog,
         gutter: gutter,
       );
@@ -48,7 +48,7 @@ class _ShellState extends State<Shell> {
       );
     }
     return CatalogView(
-      key: ValueKey((section, model.catalog.viewer,_revision)),
+      key: ValueKey((section, model.catalog.viewer, _revision)),
       library: model,
       section: section,
       gutter: gutter,
@@ -124,22 +124,27 @@ class _ShellState extends State<Shell> {
                                       key: const ValueKey('global-search'),
                                       tooltip: context.t.globalSearch,
                                       icon: const Icon(Icons.search_rounded),
-                                      onPressed: () async { await Navigator.push<void>(
-                                        context,
-                                        MaterialPageRoute<void>(
-                                          builder: (context) => Scaffold(
-                                            appBar: AppBar(title: Text(context.t.globalSearch)),
-                                            body: SafeArea(
-                                              child: CatalogView(
-                                                library: widget.library,
-                                                section: Section.home,
-                                                gutter: gutter,
-                                                searching: true,
+                                      onPressed: () async {
+                                        await Navigator.push<void>(
+                                          context,
+                                          MaterialPageRoute<void>(
+                                            builder: (context) => Scaffold(
+                                              appBar: AppBar(
+                                                title: Text(context.t.globalSearch),
+                                              ),
+                                              body: SafeArea(
+                                                child: CatalogView(
+                                                  library: widget.library,
+                                                  section: Section.home,
+                                                  gutter: gutter,
+                                                  searching: true,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ); if(mounted)setState(()=>_revision++);},
+                                        );
+                                        if (mounted) setState(() => _revision++);
+                                      },
                                     ),
                                   if (showAdd)
                                     IconButton(
