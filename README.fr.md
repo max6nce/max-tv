@@ -23,13 +23,24 @@ Max TV est un lecteur IPTV libre développé avec Flutter et Dart. Il organise l
 | --- | --- |
 | Windows x64 | Testé sous Windows 11, avec lecture et cycle d’installation et de désinstallation Inno Setup |
 | Android | Catalogue et lecture testés sur un émulateur API 37. L’APK signé reste à tester sur un appareil physique |
-| Linux x64 | Cible de compilation configurée. La validation de la compilation et du bureau fait l’objet d’un suivi distinct |
+| Linux x64 | Compilation Release et tests d’intégration du catalogue réussis en CI sur Ubuntu 24.04 |
 
 [Rapport de validation](docs/validation-beta-1.md) · [GitHub Actions](https://github.com/max6nce/max-tv/actions/workflows/beta.yml)
 
-## Installation
+## Téléchargement
 
-Ce dépôt fournit le code source. Lorsque les téléchargements de la bêta seront disponibles, utilisez `Max-TV-Setup.exe` sous Windows x64 ou l’APK signé sous Android. L’APK Release non signé issu d’une compilation locale doit être signé pour être installé. Pour essayer l’application dès maintenant, clonez le dépôt et lancez-la depuis les sources.
+La préversion `v0.1.0-beta.1` est destinée aux essais sous Windows et Android.
+
+| Plateforme | Téléchargement | Installation |
+| --- | --- | --- |
+| Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-Setup.exe) | Lancez l’installateur, puis ouvrez Max TV depuis le menu Démarrer. |
+| Android | [APK Release signé](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-0.1.0-beta.1-android-signed.apk) | Ouvrez l’APK sur l’appareil. Si une version de débogage est installée, conservez vos paramètres fournisseur avant de la retirer. Android exige le même certificat pour une mise à jour. |
+
+Linux reste compilable depuis les sources. Max TV utilise FFmpeg sous LGPLv3 ou ultérieure. [Sources vidéo](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-native-sources.zip) · [Licences et remplacement des bibliothèques](docs/native-video.md)
+
+[Notes de version](https://github.com/max6nce/max-tv/releases/tag/v0.1.0-beta.1) · [Sommes SHA-256](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) · [Préparation et prérequis](docs/guide.fr.md#préparation)
+
+## Lancement depuis les sources
 
 ```sh
 git clone https://github.com/max6nce/max-tv.git
@@ -37,6 +48,8 @@ cd max-tv
 flutter doctor -v
 flutter pub get --enforce-lockfile
 flutter devices
+# Windows x64 uniquement, une fois par dossier de travail propre
+python tool/windows_video.py  # Windows uniquement
 flutter run -d <identifiant-appareil>
 ```
 
@@ -46,7 +59,7 @@ Utilisez Flutter 3.50.4 avec Dart 3.14.4. Choisissez un identifiant affiché par
 
 | Cible | Prérequis | Commande |
 | --- | --- | --- |
-| Windows | Visual Studio avec la charge de travail Développement Desktop en C++, CMake et le SDK Windows | `flutter build windows --release` |
+| Windows | Python 3.12+, pip, Git for Windows, Visual Studio avec la charge de travail Développement Desktop en C++, CMake et le SDK Windows | `flutter build windows --release` |
 | Android | SDK Android 35 et 36, Build Tools 36.0.0, NDK 28.2.13676358 et CMake 3.22.1 | `flutter build apk --debug` |
 | Linux | Clang, CMake, Ninja, GTK 3, libmpv, libepoxy, libsecret et un service de secrets actif | `flutter build linux --release` |
 

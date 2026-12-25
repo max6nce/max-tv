@@ -22,12 +22,12 @@ Les profils, catalogues et identifiants de test étaient temporaires.
 | `flutter test` | 31 tests réussis |
 | Windows 11 x64 | Parcours du catalogue et 4 scénarios vidéo réussis |
 | Émulateur Android x86_64, API 37 | Parcours du catalogue et 4 scénarios vidéo réussis, redémarrage à chaud sans erreur signalée |
-| Linux | Compilation et exécution à vérifier sur un hôte Linux |
+| Linux | Compilation et catalogue testés en CI sur Ubuntu 24.04, aucun paquet Linux dans cette bêta |
 
 Les tests d’intégration ont utilisé le mode débogage. La compilation Windows
 x64 en mode release a ensuite réussi. L’archive contient l’exécutable, les
-bibliothèques, les données Flutter et la licence. La signature de débogage
-de l’APK Android a été vérifiée avec `apksigner`. Les bibliothèques de lecture
+bibliothèques, les données Flutter et la licence. L’APK Release signé et un APK avec bibliothèques
+remplacées et signature de test ont démarré sur l’émulateur API 37. Les bibliothèques de lecture
 et de chiffrement figurent dans les trois variantes ARM, ARM64 et x86_64.
 Seule la variante x86_64 a été exécutée.
 
@@ -52,7 +52,7 @@ du contenu et de la charge de la machine.
 
 ## Lecture sur les deux plateformes
 
-- HLS et MP4 publics de démonstration, avec vérification de la progression,
+- Mire HLS locale à deux qualités et MP4 de démonstration de Flutter, avec vérification de la progression,
   du contraste des images et de la pause. L’essai MP4 vérifie aussi
   l’enregistrement de la position et l’entrée et la sortie du plein écran.
 - Après une erreur HTTP 503 simulée, reprise du flux HLS multiqualité à

@@ -57,6 +57,20 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# media_kit's import library uses the libmpv 2 ABI. Do not install its
+# opaque runtime or the unrelated Vulkan / SDK files in the ANGLE archive.
+set(VIDEO_RUNTIME "${CMAKE_CURRENT_SOURCE_DIR}/../.dart_tool/video/runtime")
+list(FILTER PLUGIN_BUNDLED_LIBRARIES EXCLUDE REGEX
+  "/(libmpv-2|vk_swiftshader|vulkan-1|zlib|d3dcompiler_47)\\.dll$")
+foreach(dll IN ITEMS libmpv-2 avcodec-62 avfilter-11 avformat-62 avutil-60
+    swresample-6 swscale-9 libass-9 libfribidi-0 libfreetype-6 libharfbuzz-0
+    libplacebo-387)
+  if(NOT EXISTS "${VIDEO_RUNTIME}/${dll}.dll")
+    message(FATAL_ERROR "Run python tool/windows_video.py before building Max TV.")
+  endif()
+  list(APPEND PLUGIN_BUNDLED_LIBRARIES "${VIDEO_RUNTIME}/${dll}.dll")
+endforeach()
+
 # Only the legacy storage reader needs ATL string conversions. Support the
 # standard Flutter C++ toolchain even when optional ATL headers are absent.
 include(CheckIncludeFileCXX)

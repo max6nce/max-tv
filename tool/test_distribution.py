@@ -3,15 +3,46 @@ import os
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
 import distribute
 import licenses
+import native_video
+import relink_android
 import sign_android
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_android_replacement_abis(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for abi, (bits, machine) in relink_android.ABIS.items():
+                folder = root / abi
+                folder.mkdir()
+                (folder / "libmpv.so").write_bytes(
+                    b"\x7fELF" + bytes([bits, 1]) + bytes(10) + bytes([3, 0, machine, 0]))
+            self.assertEqual(len(relink_android.replacements(root)), 3)
+            (root / "arm64-v8a/libmpv.so").write_bytes((root / "x86_64/libmpv.so").read_bytes())
+            with self.assertRaises(ValueError):
+                relink_android.replacements(root)
+
+    def test_android_rejects_unreviewed_video(self):
+        with tempfile.TemporaryDirectory() as work:
+            apk = Path(work) / "fake.apk"
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr("lib/arm64-v8a/libmediakitandroidhelper.so", b"unreviewed")
+            with self.assertRaises(ValueError):
+                native_video.verify_android(apk)
+
+    def test_windows_rejects_old_bundle(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "runtime.json").write_text("{}")
+            with patch.object(native_video, "CACHE", root), self.assertRaises(ValueError):
+                native_video.verify_windows({"libmpv-2.dll": root / "legacy.dll"})
+
     def test_identity(self):
         digest = "ab" * 32
         line = f"Signer #1 certificate SHA-256 digest: {digest}"

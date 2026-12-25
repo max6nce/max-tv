@@ -173,6 +173,7 @@ locales utilisées dans cet espace de travail sont temporaires et disparaissent
 avec `flutter clean`.
 
 ```powershell
+python tool/windows_video.py  # Une fois dans un dossier de travail propre
 flutter run -d windows
 flutter build windows --release
 ```

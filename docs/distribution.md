@@ -33,7 +33,7 @@ Utiliser un dossier de travail propre avec un chemin neutre, par exemple
 avant diffusion si la compilation est effectuée dans un dossier personnel.
 Le numéro et le code de version
 proviennent de `pubspec.yaml`. Les scripts demandent Python 3.12 ou ultérieur
-et utilisent uniquement sa bibliothèque standard. Lancer depuis la racine.
+et, pour Windows, Git for Windows et pip. Lancer depuis la racine.
 
 ```sh
 flutter pub get --enforce-lockfile
@@ -48,6 +48,7 @@ Compiler sur la plateforme correspondante. Conserver la résolution des
 plugins pendant chaque build Release pour éliminer les plugins de test.
 
 ```sh
+python tool/windows_video.py
 flutter build windows --release
 python tool/distribute.py windows
 python tool/windows_setup.py
@@ -101,7 +102,7 @@ Max TV à partir des répertoires autorisés. La commande inclut les changements
 locaux et les nouveaux fichiers non ignorés. Relire le contenu du ZIP et le
 régénérer depuis le commit approuvé avant diffusion. Chaque fichier porte le
 numéro de version et possède un fichier `.sha256`. Comparer la somme à une
-référence de confiance, par exemple avec `Get-FileHash -Algorithm SHA256` ou
+référence de confiance, par exemple avec `certutil -hashfile fichier SHA256` ou
 `sha256sum -c nom-du-fichier.sha256`. Une somme seule ne prouve pas l’origine.
 
 ## Signature Android locale
@@ -172,44 +173,30 @@ notifications intégrées à Flutter.
   [script de construction](https://github.com/simolus3/sqlite3.dart/blob/sqlite3-3.9.3/tool/compile/download_sqlite.dart).
   Les ressources de `media_kit` incluent aussi
   [hls.js 1.4.10](https://github.com/video-dev/hls.js/blob/v1.4.10/LICENSE).
-- Le code Dart de `media_kit` est sous MIT. Les notices natives s’appliquent
-  séparément. La [variante Android default v1.1.7](https://github.com/media-kit/libmpv-android-video-build/tree/v1.1.7)
-  référence mpv `78d43740` et FFmpeg 6.0. La
-  [version Windows du 24 septembre 2023](https://github.com/media-kit/libmpv-win32-video-build/releases/tag/2023-09-24)
-  référence mpv `652a1dd9`. Le script Android et la configuration inscrite
-  dans la DLL Windows indiquent `-Dgpl=false` pour mpv. La configuration
-  FFmpeg de cette DLL indique `--disable-gpl --disable-nonfree --enable-version3`.
-  Les notices mpv, FFmpeg et les textes LGPL sont dans `docs/third-party/`.
-  Le choix des options de mpv ne suffit pas pour conclure sur l’ensemble des codecs.
-- Le [lot ANGLE v1.0.1](https://github.com/alexmercerind/flutter-windows-ANGLE-OpenGL-ES/releases/tag/v1.0.1)
-  fournit aussi SwiftShader, le chargeur Vulkan et zlib. Le ZIP écarte la copie
-  Microsoft de `d3dcompiler_47.dll` au profit de celle du système. Les textes
-  des projets [ANGLE](https://github.com/google/angle/blob/main/LICENSE),
-  [SwiftShader](https://github.com/google/swiftshader/blob/master/LICENSE.txt),
-  [Vulkan Loader](https://github.com/KhronosGroup/Vulkan-Loader/blob/main/LICENSE.txt)
-  et [zlib](https://github.com/madler/zlib/blob/develop/LICENSE) sont fournis
-  comme références amont. Confirmer les révisions réellement compilées avant
-  diffusion. Sous Linux, la bibliothèque libmpv vient du système hôte.
+- Les [bibliothèques vidéo et leur remplacement](native-video.md) sont
+  documentés par plateforme. Les [URL et empreintes](../tool/video-lock.json)
+  identifient les sources, les DLL ANGLE et les bibliothèques Android.
+  Max TV compile libmpv 0.42.0 et ses dépendances pour Windows. Les DLL de
+  FFmpeg 8.1.4 sont remplaçables séparément. La variante Android conserve
+  le lot default v1.1.7 avec FFmpeg 6.0 lié dans libmpv. Les deux utilisent
+  FFmpeg sous LGPLv3 ou ultérieure. Les sources et scripts permettent de
+  reconstruire les parties statiques et de signer une version personnelle.
+  Le script de distribution refuse tout écart d’inventaire natif.
 
 Pour une mise à jour, lancer `python tool/licenses.py --android --candidate`
 après génération du rapport Gradle. Examiner dans `.dart_tool/` les deux TSV
 et les notices modifiées avant d’actualiser les fichiers de référence.
-Les empreintes Dart couvrent les textes normalisés des notices. Ce contrôle
-repère les écarts et ne constitue pas un avis juridique.
 
-## Conditions avant diffusion publique
+## Vérification de la distribution
 
-- Exécuter les trois jobs sur une révision revue, tester Linux sous X11 et
-  Wayland et la version Android signée sur appareil physique. Vérifier les
-  profils, le coffre, les sélecteurs de fichiers et la lecture réelle.
-- Conserver les notices, distribuer les sources correspondantes de Max TV
-  et préparer l’accès aux sources exactes, scripts de construction et
-  éventuels éléments de réédition de liens exigés par les licences natives.
-  Le ZIP source couvre ce dépôt. Il ne contient pas les chaînes de compilation
-  ni toutes les sources des composants précompilés. Compléter cette revue pour
-  les codecs et le lot ANGLE selon [GPLv3 §6](https://spdx.org/licenses/GPL-3.0-only.html),
-  [LGPLv2.1 §6](https://spdx.org/licenses/LGPL-2.1-only.html) et les textes joints.
-- Conserver l’APK signé avec son ZIP de notices, les archives Windows et Linux,
-  les sources, les notes et les sommes SHA-256. Écarter l’APK non signé et
-  tous les fichiers temporaires. Vérifier les sommes après transfert.
-- Obtenir l’accord explicite du responsable avant toute mise en ligne.
+1. Contrôler les jobs de CI. Tester le lecteur, le catalogue, les installateurs
+   et la signature Android. Noter les limites des essais dans les notes de version.
+2. Préparer les sources applicatives avec `python tool/distribute.py source`
+   et les sources vidéo avec `python tool/video_sources.py`. Le second script
+   requiert une destination libre dans `dist/`. Il exclut les exemples de
+   clés des tests amont Mbed TLS et conserve les sources de la bibliothèque.
+   Garder les deux archives, les notices, les instructions et les empreintes
+   accessibles à côté des exécutables.
+3. Pour cette bêta, publier seulement l’installateur Windows x64 et l’APK
+   Release signé avec les fichiers d’accompagnement. Vérifier leurs SHA-256
+   après transfert. Linux reste dans les sources et en CI pour une autre version.

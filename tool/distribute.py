@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 import licenses
+import native_video
 from sign_android import DIST, PREFIX, ROOT, UNSIGNED, checksum, validate_unsigned
 
 DESKTOP = {
@@ -19,7 +20,7 @@ DESKTOP = {
 }
 SOURCE_DIRS = {".github", "android", "assets", "docs", "integration_test", "lib",
                "linux", "test", "test_driver", "tool", "windows"}
-SOURCE_FILES = {".gitignore", ".metadata", "analysis_options.yaml", "pubspec.yaml",
+SOURCE_FILES = {".gitignore", ".gitattributes", ".metadata", "analysis_options.yaml", "pubspec.yaml",
                 "pubspec.lock", "README.md", "README.fr.md", "LICENSE", "CHANGELOG.md",
                 "CONTRIBUTING.md", "SECURITY.md", "PRIVACY.md"}
 FORBIDDEN = {".jks", ".keystore", ".p12", ".pfx", ".pem", ".key", ".pk8", ".sqlite",
@@ -60,13 +61,16 @@ def sources():
 def notices(text):
     files = {"LICENSE": ROOT / "LICENSE", "CHANGELOG.md": ROOT / "CHANGELOG.md",
              "THIRD-PARTY-NOTICES.txt": text.encode(),
-             "docs/distribution.md": ROOT / "docs/distribution.md"}
+             "docs/distribution.md": ROOT / "docs/distribution.md",
+             "docs/native-video.md": ROOT / "docs/native-video.md",
+             "tool/video-lock.json": ROOT / "tool/video-lock.json"}
     for pattern in ["licenses-*.tsv", "third-party/*.txt"]:
         for path in sorted(licenses.DOCS.glob(pattern)):
             require_safe(path)
             files[path.relative_to(ROOT).as_posix()] = path
     for name in ["sqlite3mc", "android-mpv", "windows-mpv", "LGPL-2.1",
-                 "LGPL-3.0", "GPL-2.0", "Apache-2.0", "angle", "hls.js"]:
+                 "LGPL-3.0", "GPL-2.0", "Apache-2.0", "angle", "hls.js", "native-video",
+                 "llvm", "mingw", "ffmpeg-windows", "ffmpeg-android", "zlib"]:
         if f"docs/third-party/{name}.txt" not in files:
             raise ValueError(f"Notice manquante pour {name}")
     # Include the actual unmodified MPL source used by the Linux plugin.
@@ -93,8 +97,8 @@ def desktop(target):
         name = path.relative_to(folder).as_posix()
         if name in {"native_assets.json", "lib/native_assets.json"}:
             continue  # Local Flutter test loader contains absolute host paths.
-        if windows and path.name.lower() == "d3dcompiler_47.dll":
-            continue  # System DLL. Do not redistribute the Microsoft SDK copy.
+        if windows and path.name.lower() in native_video.EXCLUDED:
+            continue  # Legacy outputs can persist in an incremental build.
         require_safe(path)
         if not name.startswith("data/"):
             if windows and name != "max_tv.exe" and not name.endswith(".dll"):
@@ -113,6 +117,8 @@ def desktop(target):
         raise ValueError("Le manifeste natif ne doit contenir aucun chemin de la machine")
     if ("sqlite3mc.dll" if windows else "libsqlite3mc.so") not in paths:
         raise ValueError("Le manifeste ne référence pas la bibliothèque SQLite chiffrée")
+    if windows:
+        native_video.verify_windows(files)
     return files
 
 
@@ -155,6 +161,7 @@ def prepare(target):
             apk = stage / UNSIGNED.name
             shutil.copyfile(ROOT / "build/app/outputs/flutter-apk/app-release.apk", apk)
             validate_unsigned(apk)
+            native_video.verify_android(apk)
             archive(stage / f"{PREFIX}-android-notices.zip", notices(text))
         else:
             extension = "zip" if target == "windows" else "tar.gz"

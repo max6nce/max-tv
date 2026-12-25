@@ -76,6 +76,9 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
       - run: flutter analyze --no-pub
       - run: flutter test --no-pub
+      - if: matrix.target == 'windows'
+        name: Compiler les DLL vidéo x64 à partir des sources vérifiées
+        run: python tool/windows_video.py
       - if: matrix.target == 'android'
         name: Parcours M3U et Xtream sur émulateur
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
