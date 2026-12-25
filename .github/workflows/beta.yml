@@ -101,8 +101,8 @@ jobs:
         run: |
           dbus-run-session -- xvfb-run -a bash -ec '
             export XDG_RUNTIME_DIR="$(mktemp -d)"
-            eval "$(openssl rand -hex 32 | gnome-keyring-daemon --unlock --components=secrets)"
-            eval "$(gnome-keyring-daemon --start --components=secrets)"
+            eval "$(openssl rand -hex 32 | gnome-keyring-daemon --start --unlock --components=secrets)"
+            dbus-update-activation-environment DISPLAY XDG_RUNTIME_DIR
             flutter test integration_test/app_test.dart -d linux
           '
       - if: matrix.target == 'linux'
@@ -130,8 +130,8 @@ jobs:
           if grep -q 'not found' "$folder/dependencies"; then exit 1; fi
           dbus-run-session -- xvfb-run -a bash -ec '
             export XDG_RUNTIME_DIR="$(mktemp -d)"
-            eval "$(openssl rand -hex 32 | gnome-keyring-daemon --unlock --components=secrets)"
-            eval "$(gnome-keyring-daemon --start --components=secrets)"
+            eval "$(openssl rand -hex 32 | gnome-keyring-daemon --start --unlock --components=secrets)"
+            dbus-update-activation-environment DISPLAY XDG_RUNTIME_DIR
             "$1/max_tv" &
             pid=$!
             sleep 7
