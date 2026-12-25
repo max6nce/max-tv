@@ -1,0 +1,262 @@
+{
+  "@@locale": "en",
+  "retryStorage": "Storage unavailable. Retry",
+  "globalSearch": "Search all",
+  "resume": "Continue",
+  "noHistory": "Nothing to resume",
+  "removeHistory": "Remove from history",
+  "addViewer": "Add a viewer",
+  "viewerName": "Viewer name",
+  "create": "Create",
+  "accent": "Accent color",
+  "coral": "Coral",
+  "mint": "Mint",
+  "blue": "Blue",
+  "lilac": "Lilac",
+  "amber": "Amber",
+  "autoplay": "Autoplay next episode",
+  "viewers": "Viewer profiles",
+  "shared": "Playlists are shared. Each viewer has separate favorites and playback history.",
+  "mainViewer": "Main profile",
+  "pip": "Picture in picture",
+  "pipError": "Picture in picture unavailable.",
+  "home": "Home",
+  "live": "Live TV",
+  "movies": "Movies",
+  "series": "Series",
+  "favorites": "Favorites",
+  "settings": "Settings",
+  "watching": "Continue watching",
+  "liveShort": "Live",
+  "liveBadge": "LIVE",
+  "importPlaylist": "Import a playlist",
+  "lightTheme": "Light theme",
+  "darkTheme": "Dark theme",
+  "unfavorite": "Remove from favorites",
+  "favorite": "Add to favorites",
+  "details": "Details",
+  "saveError": "Could not save favorite.",
+  "groups": "Categories",
+  "filtersError": "Filters unavailable.",
+  "noList": "No playlists imported",
+  "noMatch": "No results",
+  "noFavorites": "No favorites",
+  "noItems": "This section is empty",
+  "library": "My library",
+  "hint": "Channel, movie, series, category…",
+  "clear": "Clear",
+  "listFailure": "Could not read the playlist. Retry",
+  "all": "All",
+  "nextProgram": "Up next",
+  "section": "Section",
+  "group": "Category",
+  "year": "Year",
+  "rating": "Rating",
+  "director": "Director",
+  "cast": "Cast",
+  "summary": "Overview",
+  "releaseDate": "Release date",
+  "tvId": "TV ID",
+  "tvName": "TV name",
+  "country": "Country",
+  "language": "Language",
+  "shift": "TV offset",
+  "replay": "Catch-up",
+  "recording": "Recording",
+  "number": "Number",
+  "duration": "Duration",
+  "close": "Close",
+  "seasons": "View seasons",
+  "play": "Play",
+  "credentials": "Server and credentials",
+  "fromUrl": "From a URL",
+  "link": "M3U or M3U8 link",
+  "localFile": "Local file",
+  "playlistHere": "Playlist on this device",
+  "badge": "MAX TV   /   BETA 1",
+  "welcome": "Add your first source",
+  "intro": "Keep your channels, movies and series together in one library.",
+  "disclaimer": "Max TV provides no channels. Only import content you are authorized to watch.",
+  "guideError": " · TV guide unavailable",
+  "pickerError": "Could not open the file picker.",
+  "importError": "Could not import this source. Check the file and available storage.",
+  "login": "Xtream Codes sign-in",
+  "refreshProfile": "Refresh profile",
+  "refreshList": "Refresh playlist",
+  "file": "File",
+  "server": "Server URL",
+  "username": "Username",
+  "password": "Password",
+  "pick": "Choose an M3U or M3U8 file",
+  "address": "Playlist URL",
+  "profileName": "Profile name (optional)",
+  "listName": "Playlist name (optional)",
+  "secureLogin": "Use HTTPS. HTTP sends credentials in plain text. Signing in again updates the existing account.",
+  "replaceList": "A file with the same playlist name updates the existing playlist.",
+  "secureList": "The address and channels will be saved on this device. Use HTTPS when possible.",
+  "importing": "Importing…",
+  "cancel": "Cancel",
+  "connect": "Sign in",
+  "importAction": "Import",
+  "refresh": "Refresh",
+  "playback": "Play",
+  "unmute": "Unmute",
+  "mute": "Mute",
+  "options": "Playback options",
+  "exitFullscreen": "Exit fullscreen",
+  "fullscreen": "Fullscreen",
+  "subtitles": "Subtitles",
+  "fit": "Fit to screen",
+  "cover": "Fill screen",
+  "restart": "Start over",
+  "quality": "Video quality",
+  "auto": "Automatic",
+  "audio": "Audio track",
+  "noAudio": "No audio tracks detected",
+  "off": "Off",
+  "loadSubs": "Load an SRT or VTT file",
+  "subLimit": "UTF-8 · 2 MiB maximum",
+  "positionError": "Could not save playback position.",
+  "optionError": "This option or file is unavailable.",
+  "offline": "Stream unavailable",
+  "checkNetwork": "Check your connection or try another channel.",
+  "retry": "Retry",
+  "resumeTitle": "Resume playback",
+  "prev": "Previous",
+  "next": "Next",
+  "noSeasons": "Seasons unavailable.",
+  "cached": "Server unavailable · Showing saved episodes",
+  "deleteAccount": "Remove account?",
+  "deleteList": "Remove playlist?",
+  "remove": "Remove",
+  "removeError": "Could not remove item.",
+  "lists": "My playlists",
+  "addList": "Add a playlist or account",
+  "appearance": "Appearance",
+  "dark": "Dark",
+  "light": "Light",
+  "system": "System",
+  "privacy": "Privacy",
+  "encrypted": "Library encrypted on this device",
+  "statistics": "Max TV collects no usage statistics. Your playlist sources receive requests for content and logos.",
+  "clearHistory": "Clear playback history",
+  "confirmClear": "Clear playback history?",
+  "clearInfo": "Saved positions for this viewer will be deleted. Favorites will be kept.",
+  "cleared": "Playback history cleared.",
+  "clearError": "Could not clear playback history.",
+  "about": "About",
+  "version": "Max TV  •  0.2.0 beta 1  •  GPLv3",
+  "sources": "No channels are included. Use trusted sources and prefer HTTPS.",
+  "licenses": "Open source licenses",
+  "ungrouped": "Uncategorized",
+  "season": "Season",
+  "episode": "Episode",
+  "channel": "Channel",
+  "video": "Video",
+  "track": "Track",
+  "resolution": "Received video",
+  "reconnect": "Reconnecting",
+  "items": "{count} items",
+  "@items": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodes": "{count} episode(s)",
+  "@episodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ignored": " · {count} skipped",
+  "@ignored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imported": "{count} item(s) imported",
+  "@imported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "update": "Refresh “{name}” from its source? Favorites for retained streams will be preserved.",
+  "@update": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDelete": "“{name}”, its channels and favorites will be removed for all viewers on this device. The original file will be kept.",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorEncryptionUnavailable": "Encryption unavailable.",
+  "errorLibraryBusy": "Library busy.",
+  "errorCouldNotAccessTheLocalLibrary": "Could not access the local library.",
+  "errorRemotePlaylistNotFound": "Remote playlist not found.",
+  "errorRedirectRefusedUseTheProviderS": "Redirect refused. Use the provider’s final link.",
+  "errorHttpErrorCodeCheckTheSource": "HTTP error {code}. Check the source and your access rights.",
+  "@errorHttpErrorCodeCheckTheSource": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPlaylistExceedsMib": "Playlist exceeds 64 MiB.",
+  "errorThisUrlReturnsAWebPage": "This URL returns a web page. Use the direct playlist link.",
+  "errorConnectionTimedOutTryAgain": "Connection timed out. Try again.",
+  "errorCouldNotVerifyTheSourceCertificate": "Could not verify the source certificate.",
+  "errorConnectionInterruptedCheckTheNetworkAnd": "Connection interrupted. Check the network and address.",
+  "errorEnterAValidHttpOrHttps": "Enter a valid HTTP or HTTPS URL.",
+  "errorInvalidPlaylistFormatOrEncoding": "Invalid playlist format or encoding.",
+  "errorCouldNotReadTheSelectedFile": "Could not read the selected file.",
+  "errorLineTooLongCheckTheFile": "Line too long. Check the file format.",
+  "errorSourceContainsNoMUPlaylist": "Source contains no M3U playlist.",
+  "errorLocalHlsManifestImportItsUrl": "Local HLS manifest. Import its URL or an HTTP(S) channel list.",
+  "errorInvalidHlsManifest": "Invalid HLS manifest.",
+  "errorMaximumOfChannelsPerPlaylist": "Maximum of 250,000 channels per playlist.",
+  "errorNoValidHttpOrHttpsChannels": "No valid HTTP or HTTPS channels in this playlist.",
+  "errorTvGuideTooLarge": "TV guide too large.",
+  "errorProfileNotFound": "Profile not found.",
+  "errorSecureStorageIsRequired": "Secure storage is required.",
+  "errorSeriesNotFound": "Series not found.",
+  "errorUnreadableXtreamLibrary": "Unreadable Xtream library.",
+  "errorNoContentAvailableForThisProfile": "No content available for this profile.",
+  "errorCouldNotSyncThisXtreamCodes": "Could not sync this Xtream Codes profile.",
+  "errorNoEpisodesAvailableForThisSeries": "No episodes available for this series.",
+  "errorSignInFailedCheckYourUsername": "Sign-in failed. Check your username and password.",
+  "errorInvalidXtreamCodesResponseCheckThe": "Invalid Xtream Codes response. Check the server address.",
+  "errorEnterYourUsernameAndPassword": "Enter your username and password.",
+  "errorEnterAnHttpSServerUrl": "Enter an HTTP(S) server URL without credentials or parameters.",
+  "errorRedirectRefusedEnterTheFinalServer": "Redirect refused. Enter the final server address.",
+  "errorServerUnavailableHttpCode": "Server unavailable (HTTP {code}).",
+  "@errorServerUnavailableHttpCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorServerResponseTooLarge": "Server response too large.",
+  "errorServerTimedOut": "Server timed out.",
+  "errorCouldNotVerifyTheServerCertificate": "Could not verify the server certificate.",
+  "errorServerUnreachableCheckTheAddressAnd": "Server unreachable. Check the address and network.",
+  "errorThisXtreamCodesProfileHasExpired": "This Xtream Codes profile has expired.",
+  "errorThisProfileIsDisabledOrSuspended": "This profile is disabled or suspended.",
+  "errorLibraryTooLarge": "Library too large."
+}

@@ -79,6 +79,8 @@ void main() {
       'Saison finale',
     ]);
     final pilot = season.items.first;
+    expect((await db.nextEpisode(pilot))?.id, season.items.last.id);
+    expect(await db.nextEpisode(season.items.last), isNull);
     expect((await db.streamUrl(pilot)).endsWith('/70.mkv'), isTrue);
     await db.setFavorite(pilot.id, true);
     await db.refreshProfile(list);

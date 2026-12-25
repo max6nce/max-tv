@@ -28,14 +28,14 @@ class PlayerControls extends StatelessWidget {
           builder: (context, snapshot) {
             final total = player.state.duration;
             if (total <= Duration.zero) {
-              return const Row(
+              return Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.circle, size: 9, color: coral),
                   SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'DIRECT',
+                      context.t.liveBadge,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -88,7 +88,8 @@ class PlayerControls extends StatelessWidget {
                         initialData: player.state.playing,
                         builder: (context, snapshot) => IconButton(
                           key: const ValueKey('play-pause'),
-                          tooltip: snapshot.data == true ? 'Pause' : 'Lecture',
+                          autofocus: true,
+                          tooltip: snapshot.data == true ? 'Pause' : context.t.playback,
                           icon: Icon(
                             snapshot.data == true
                                 ? Icons.pause_rounded
@@ -106,7 +107,7 @@ class PlayerControls extends StatelessWidget {
                           builder: (context, snapshot) {
                             final mute = snapshot.data == 0;
                             return IconButton(
-                              tooltip: mute ? 'Activer le son' : 'Couper le son',
+                              tooltip: mute ? context.t.unmute : context.t.mute,
                               onPressed: () => player.setVolume(mute ? 100 : 0),
                               icon: Icon(
                                 mute ? Icons.volume_off_outlined : Icons.volume_up_outlined,
@@ -116,13 +117,13 @@ class PlayerControls extends StatelessWidget {
                         ),
                       IconButton(
                         key: const ValueKey('player-options'),
-                        tooltip: 'Options de lecture',
+                        tooltip: context.t.options,
                         onPressed: onOptions,
                         icon: const Icon(Icons.tune_rounded),
                       ),
                       IconButton(
                         key: const ValueKey('fullscreen'),
-                        tooltip: fullscreen ? 'Quitter le plein écran' : 'Plein écran',
+                        tooltip: fullscreen ? context.t.exitFullscreen : context.t.fullscreen,
                         onPressed: onFullscreen,
                         icon: Icon(
                           fullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,

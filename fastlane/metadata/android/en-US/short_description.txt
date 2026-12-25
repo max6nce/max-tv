@@ -1,0 +1,1 @@
+Open-source IPTV player for your own M3U and Xtream Codes sources.

@@ -53,16 +53,16 @@ class _ResumeRailState extends State<ResumeRail> {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Reprendre la lecture',
+                      context.t.resumeTitle,
                       style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
                     ),
                   ),
                   if (items.length * (width + 12) > box.maxWidth && box.maxWidth >= 520)
                     for (final direction in [-1, 1])
                       IconButton(
-                        tooltip: direction < 0 ? 'Précédent' : 'Suivant',
+                        tooltip: direction < 0 ? context.t.prev : context.t.next,
                         onPressed: () => step(direction),
                         icon: Icon(direction < 0 ? Icons.chevron_left : Icons.chevron_right),
                       ),
@@ -120,7 +120,7 @@ class _ResumeRailState extends State<ResumeRail> {
                                     ),
                                     const Spacer(),
                                     Text(
-                                      item.title,
+                                      context.t.title(item.title),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(

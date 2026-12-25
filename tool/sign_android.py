@@ -52,6 +52,13 @@ def validate_unsigned(path):
     header = f"package: name='org.maxtv.max_tv' versionCode='{code}' versionName='{version}'"
     if not info.startswith(header) or "application-debuggable" in info:
         raise ValueError("Cet APK ne correspond pas à la version Release de Max TV")
+    manifest = subprocess.check_output(
+        [sdk() / "aapt", "dump", "xmltree", path, "AndroidManifest.xml"]).decode()
+    for feature in ["android.intent.category.LEANBACK_LAUNCHER", "android.intent.category.LAUNCHER",
+                    "android.software.leanback", "android.hardware.touchscreen",
+                    "android:banner", "android:supportsPictureInPicture"]:
+        if feature not in manifest:
+            raise ValueError(f"Déclaration Android absente : {feature}")
     with zipfile.ZipFile(path) as apk:
         for abi in ["armeabi-v7a", "arm64-v8a", "x86_64"]:
             for name in ["app", "flutter", "sqlite3mc", "mpv"]:

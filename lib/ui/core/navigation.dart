@@ -8,6 +8,7 @@ enum Section {
   films('Films', Icons.movie_outlined, Icons.movie_rounded),
   series('Séries', Icons.video_library_outlined, Icons.video_library_rounded),
   favorites('Favoris', Icons.favorite_border_rounded, Icons.favorite_rounded),
+  watching('En cours de visionnage', Icons.history_rounded, Icons.history_toggle_off_rounded),
   settings('Paramètres', Icons.settings_outlined, Icons.settings_rounded);
 
   const Section(this.label, this.icon, this.selectedIcon);
@@ -67,6 +68,7 @@ class SideMenu extends StatelessWidget {
           color: active ? colors.primary.withValues(alpha: .13) : Colors.transparent,
           borderRadius: BorderRadius.circular(13),
           child: InkWell(
+            autofocus: item == Section.home,
             key: item.key,
             borderRadius: BorderRadius.circular(13),
             onTap: () => onSelect(item),
@@ -79,7 +81,9 @@ class SideMenu extends StatelessWidget {
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
-                            item.label,
+                            context.t.local(item.label),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: color,
                               fontSize: 16,
@@ -91,7 +95,7 @@ class SideMenu extends StatelessWidget {
                     ),
                   )
                 : Tooltip(
-                    message: item.label,
+                    message: context.t.local(item.label),
                     child: SizedBox(height: short ? 48 : 52, child: icon),
                   ),
           ),
@@ -126,7 +130,8 @@ class SideMenu extends StatelessWidget {
                       child: Brand(compact: !wide),
                     ),
                   if (!short) const SizedBox(height: 38),
-                  for (final item in Section.values.take(5)) _item(context, item, short),
+                  for (final item in Section.values.take(Section.settings.index))
+                    _item(context, item, short),
                   const Spacer(),
                   Divider(height: short ? 6 : 32),
                   _item(context, Section.settings, short),
@@ -153,18 +158,22 @@ class MobileMenu extends StatelessWidget {
       selectedIndex: section.index,
       onDestinationSelected: (index) => onSelect(Section.values[index]),
       labelBehavior:
-          MediaQuery.sizeOf(context).width < 350 ||
+          MediaQuery.sizeOf(context).width < 410 ||
               MediaQuery.textScalerOf(context).scale(12) > 15
           ? NavigationDestinationLabelBehavior.alwaysHide
           : NavigationDestinationLabelBehavior.alwaysShow,
       destinations: [
-        for (final item in Section.values.take(5))
+        for (final item in Section.values.take(Section.settings.index))
           NavigationDestination(
             key: item.key,
             icon: Icon(item.icon),
             selectedIcon: Icon(item.selectedIcon, color: context.colors.primary),
-            label: item == Section.live ? 'Direct' : item.label,
-            tooltip: item.label,
+            label: item == Section.live
+                ? context.t.liveShort
+                : item == Section.watching
+                ? context.t.resume
+                : context.t.local(item.label),
+            tooltip: context.t.local(item.label),
           ),
       ],
     );

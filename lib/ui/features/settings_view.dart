@@ -10,19 +10,55 @@ class SettingsView extends StatelessWidget {
   const SettingsView({super.key, required this.library});
   final LibraryModel library;
 
+  Future<void> _profile(BuildContext context, {int? id}) async {
+    try {
+      if (id != null) {
+        await library.switchViewer(id);
+        return;
+      }
+      var name = '';
+      final result = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(context.t.addViewer),
+          content: TextField(
+            autofocus: true,
+            maxLength: 40,
+            decoration: InputDecoration(labelText: context.t.viewerName),
+            onChanged: (v) => name = v,
+            onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.t.cancel)),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, name.trim()),
+              child: Text(context.t.create),
+            ),
+          ],
+        ),
+      );
+      if (result != null && result.isNotEmpty && context.mounted) {
+        await library.createViewer(result);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.t.retryStorage)));
+      }
+    }
+  }
+
   Future<void> _remove(BuildContext context, Playlist list) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(list.xtream ? 'Supprimer le profil ?' : 'Supprimer la playlist ?'),
-        content: Text(
-          '« ${list.name} », ses chaînes et ses favoris seront retirés de cet appareil. Le fichier d’origine restera intact.',
-        ),
+        title: Text(list.xtream ? context.t.deleteAccount : context.t.deleteList),
+        content: Text(context.t.confirmDelete(list.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer'),
+            child: Text(context.t.remove),
           ),
         ],
       ),
@@ -33,7 +69,7 @@ class SettingsView extends StatelessWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Suppression impossible.')));
+            .showSnackBar(SnackBar(content: Text(context.t.removeError)));
       }
     }
   }
@@ -47,10 +83,7 @@ class SettingsView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Mes playlists',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-            ),
+            Text(context.t.lists, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
             const SizedBox(height: 12),
             for (final list in library.lists)
               ListTile(
@@ -60,20 +93,20 @@ class SettingsView extends StatelessWidget {
                   '${list.xtream
                       ? "Xtream Codes"
                       : list.source == null
-                      ? "Fichier"
-                      : "URL"} · ${list.size} contenu(s)',
+                      ? context.t.file
+                      : "URL"} · ${context.t.items(list.size)}',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (list.xtream || list.source != null)
                       IconButton(
-                        tooltip: 'Actualiser',
+                        tooltip: context.t.refresh,
                         icon: const Icon(Icons.refresh_rounded),
                         onPressed: () => showImport(context, library, refresh: list),
                       ),
                     IconButton(
-                      tooltip: 'Supprimer',
+                      tooltip: context.t.remove,
                       icon: const Icon(Icons.delete_outline_rounded),
                       onPressed: () => _remove(context, list),
                     ),
@@ -84,13 +117,13 @@ class SettingsView extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.add),
-                label: const Text('Ajouter une playlist ou un profil'),
+                label: Text(context.t.addList),
                 onPressed: () => showImport(context, library),
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Apparence',
+            Text(
+              context.t.appearance,
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
             ),
             const SizedBox(height: 14),
@@ -100,10 +133,10 @@ class SettingsView extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  for (final (mode, label, icon) in const [
-                    (ThemeMode.dark, 'Sombre', Icons.dark_mode_outlined),
-                    (ThemeMode.light, 'Clair', Icons.light_mode_outlined),
-                    (ThemeMode.system, 'Système', Icons.brightness_auto_outlined),
+                  for (final (mode, label, icon) in [
+                    (ThemeMode.dark, context.t.dark, Icons.dark_mode_outlined),
+                    (ThemeMode.light, context.t.light, Icons.light_mode_outlined),
+                    (ThemeMode.system, context.t.system, Icons.brightness_auto_outlined),
                   ])
                     ListTile(
                       key: ValueKey('theme-${mode.name}'),
@@ -119,39 +152,115 @@ class SettingsView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Confidentialité',
+            Text(
+              context.t.accent,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (index, color) in accents.indexed)
+                  IconButton(
+                    tooltip: [
+                      context.t.coral,
+                      context.t.mint,
+                      context.t.blue,
+                      context.t.lilac,
+                      context.t.amber,
+                    ][index],
+                    onPressed: () => library.setAccent(index),
+                    icon: CircleAvatar(
+                      radius: 17,
+                      backgroundColor: color,
+                      child: index == library.accent
+                          ? const Icon(Icons.check, color: ink)
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text(
+              context.t.language,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (key, label) in [
+                  ('system', context.t.system),
+                  ('fr', 'Français'),
+                  ('en', 'English'),
+                ])
+                  ChoiceChip(
+                    key: ValueKey('language-$key'),
+                    label: Text(label),
+                    selected: library.language == key,
+                    onSelected: (_) => library.setLanguage(key),
+                  ),
+              ],
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t.autoplay),
+              value: library.autoplay,
+              onChanged: library.setAutoplay,
+            ),
+            const SizedBox(height: 18),
+            Text(
+              context.t.viewers,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+            ),
+            Text(context.t.shared, style: TextStyle(color: context.colors.onSurfaceVariant)),
+            for (final entry in library.viewers.entries)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.account_circle_outlined),
+                selected: entry.key == library.catalog.viewer,
+                title: Text(entry.value.isEmpty ? context.t.mainViewer : entry.value),
+                trailing: entry.key == library.catalog.viewer
+                    ? const Icon(Icons.check_circle)
+                    : null,
+                onTap: () => _profile(context, id: entry.key),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => _profile(context),
+                icon: const Icon(Icons.person_add_outlined),
+                label: Text(context.t.addViewer),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              context.t.privacy,
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
             ),
             const SizedBox(height: 12),
-            const ListTile(
+            ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.lock_outline_rounded),
-              title: Text('Catalogue chiffré sur cet appareil'),
-              subtitle: Text(
-                'Max TV ne collecte aucune statistique d’utilisation. Les sources de vos playlists reçoivent les demandes de contenus et de logos.',
-              ),
+              title: Text(context.t.encrypted),
+              subtitle: Text(context.t.statistics),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.history_rounded),
-              title: const Text('Effacer les reprises de lecture'),
+              title: Text(context.t.clearHistory),
               onTap: () async {
                 final clear = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Effacer toutes les reprises ?'),
-                    content: const Text(
-                      'Les positions enregistrées pour tous vos profils seront supprimées. Vos favoris seront conservés.',
-                    ),
+                    title: Text(context.t.confirmClear),
+                    content: Text(context.t.clearInfo),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Annuler'),
+                        child: Text(context.t.cancel),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('Effacer'),
+                        child: Text(context.t.clear),
                       ),
                     ],
                   ),
@@ -161,24 +270,22 @@ class SettingsView extends StatelessWidget {
                 try {
                   await library.catalog.clearHistory();
                   if (context.mounted) {
-                    message.showSnackBar(const SnackBar(content: Text('Reprises effacées.')));
+                    message.showSnackBar(SnackBar(content: Text(context.t.cleared)));
                   }
                 } catch (_) {
                   if (context.mounted) {
-                    message.showSnackBar(
-                      const SnackBar(content: Text('Impossible d’effacer les reprises.')),
-                    );
+                    message.showSnackBar(SnackBar(content: Text(context.t.clearError)));
                   }
                 }
               },
             ),
             const SizedBox(height: 28),
-            const Text('À propos', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
+            Text(context.t.about, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
             const SizedBox(height: 14),
-            const Text('Max TV  •  0.1.0 bêta 1  •  GPLv3'),
+            Text(context.t.version),
             const SizedBox(height: 8),
             Text(
-              'Aucune chaîne n’est fournie. Utilisez des sources de confiance et privilégiez HTTPS.',
+              context.t.sources,
               style: TextStyle(height: 1.5, color: context.colors.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
@@ -188,11 +295,11 @@ class SettingsView extends StatelessWidget {
                 onPressed: () => showLicensePage(
                   context: context,
                   applicationName: 'Max TV',
-                  applicationVersion: '0.1.0-beta.1',
+                  applicationVersion: '0.2.0-beta.1',
                   applicationLegalese: 'GNU GPLv3',
                 ),
                 icon: const Icon(Icons.description_outlined),
-                label: const Text('Licences open source'),
+                label: Text(context.t.licenses),
               ),
             ),
           ],

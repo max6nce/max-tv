@@ -21,10 +21,10 @@ Future<void> showImport(
         _ImportDialog(library: library, local: local, xtream: xtream, refresh: refresh),
   );
   if (result == null || !context.mounted) return;
-  final ignored = result.skipped > 0 ? ' · ${result.skipped} ignorée(s)' : '';
-  final warning = result.guideUnavailable ? ' · Guide TV indisponible' : '';
+  final ignored = result.skipped > 0 ? context.t.ignored(result.skipped) : '';
+  final warning = result.guideUnavailable ? context.t.guideError : '';
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('${result.count} contenu(s) importé(s)$ignored$warning')),
+    SnackBar(content: Text('${context.t.imported(result.count)}$ignored$warning')),
   );
 }
 
@@ -86,7 +86,7 @@ class _ImportDialogState extends State<_ImportDialog> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => error = 'Impossible d’ouvrir le sélecteur de fichiers.');
+      if (mounted) setState(() => error = context.t.pickerError);
     }
   }
 
@@ -114,7 +114,7 @@ class _ImportDialogState extends State<_ImportDialog> {
       if (mounted) {
         setState(() {
           busy = false;
-          error = e is PlaylistException ? e.message : 'Impossible d’importer cette source. Vérifiez le fichier et l’espace disponible.';
+          error = e is PlaylistException ? context.t.failure(e.message) : context.t.importError;
         });
       }
     }
@@ -130,8 +130,8 @@ class _ImportDialogState extends State<_ImportDialog> {
         backgroundColor: context.colors.surfaceContainer,
         title: Text(
           list == null
-              ? (xtream ? 'Connexion Xtream Codes' : 'Importer une playlist')
-              : (list.xtream ? 'Actualiser le profil' : 'Actualiser la playlist'),
+              ? (xtream ? context.t.login : context.t.importPlaylist)
+              : (list.xtream ? context.t.refreshProfile : context.t.refreshList),
         ),
         scrollable: true,
         content: SizedBox(
@@ -144,9 +144,9 @@ class _ImportDialogState extends State<_ImportDialog> {
                 Wrap(
                   spacing: 10,
                   children: [
-                    for (final (index, label, icon) in const [
+                    for (final (index, label, icon) in [
                       (0, 'URL', Icons.link),
-                      (1, 'Fichier', Icons.folder_outlined),
+                      (1, context.t.file, Icons.folder_outlined),
                       (2, 'Xtream Codes', Icons.person_outline),
                     ])
                       ChoiceChip(
@@ -169,9 +169,9 @@ class _ImportDialogState extends State<_ImportDialog> {
                 const SizedBox(height: 14),
                 if (xtream) ...[
                   for (final (id, label, controller) in [
-                    ('server', 'URL du serveur', server),
-                    ('username', 'Nom d’utilisateur', username),
-                    ('password', 'Mot de passe', password),
+                    ('server', context.t.server, server),
+                    ('username', context.t.username, username),
+                    ('password', context.t.password, password),
                   ]) ...[
                     TextField(
                       key: ValueKey('xtream-$id'),
@@ -198,7 +198,7 @@ class _ImportDialogState extends State<_ImportDialog> {
                     key: const ValueKey('pick-file'),
                     onPressed: busy ? null : pick,
                     icon: const Icon(Icons.file_open_outlined),
-                    label: Text(file?.name ?? 'Choisir un fichier M3U ou M3U8'),
+                    label: Text(file?.name ?? context.t.pick),
                   )
                 else
                   TextField(
@@ -209,8 +209,8 @@ class _ImportDialogState extends State<_ImportDialog> {
                     autocorrect: false,
                     enableSuggestions: false,
                     keyboardType: TextInputType.url,
-                    decoration: const InputDecoration(
-                      labelText: 'URL de la playlist',
+                    decoration: InputDecoration(
+                      labelText: context.t.address,
                       hintText: 'https://…',
                       border: OutlineInputBorder(),
                     ),
@@ -221,29 +221,25 @@ class _ImportDialogState extends State<_ImportDialog> {
                   enabled: !busy,
                   maxLength: 80,
                   decoration: InputDecoration(
-                    labelText: xtream
-                        ? 'Nom du profil (facultatif)'
-                        : 'Nom de la liste (facultatif)',
+                    labelText: xtream ? context.t.profileName : context.t.listName,
                     border: const OutlineInputBorder(),
                   ),
                 ),
                 Text(
                   xtream
-                      ? 'Privilégiez HTTPS. Avec HTTP, vos identifiants circulent en clair. Une reconnexion au même compte met à jour son profil.'
+                      ? context.t.secureLogin
                       : local
-                      ? 'Un fichier portant le même nom de liste actualise la liste existante.'
-                      : 'L’adresse et les chaînes seront enregistrées sur cet appareil. Privilégiez HTTPS.',
+                      ? context.t.replaceList
+                      : context.t.secureList,
                   style: TextStyle(color: context.colors.onSurfaceVariant),
                 ),
               ] else
-                Text(
-                  'Mettre à jour « ${list.name} » depuis sa source ? Les favoris des flux conservés resteront disponibles.',
-                ),
+                Text(context.t.update(list.name)),
               if (busy) ...[
                 const SizedBox(height: 16),
                 const LinearProgressIndicator(),
                 const SizedBox(height: 8),
-                const Text('Import en cours…'),
+                Text(context.t.importing),
               ],
               if (error != null)
                 Padding(
@@ -256,12 +252,16 @@ class _ImportDialogState extends State<_ImportDialog> {
         actions: [
           TextButton(
             onPressed: busy ? null : () => Navigator.pop(context),
-            child: const Text('Annuler'),
+            child: Text(context.t.cancel),
           ),
           FilledButton(
             key: const ValueKey('submit-import'),
             onPressed: busy ? null : submit,
-            child: Text(list == null ? (xtream ? 'Se connecter' : 'Importer') : 'Actualiser'),
+            child: Text(
+              list == null
+                  ? (xtream ? context.t.connect : context.t.importAction)
+                  : context.t.refresh,
+            ),
           ),
         ],
       ),

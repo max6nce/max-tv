@@ -61,7 +61,7 @@ extension XtreamCatalog on Catalog {
     final showId = show.url.split(':').last;
     List<Channel> read() {
       final rows = db.select(
-        '''SELECT c.*, p.name AS list_name
+        '''SELECT c.*, $_favorite, p.name AS list_name
         FROM channels c JOIN playlists p ON c.playlist=p.id WHERE playlist=?
         AND c.url LIKE 'xtream:series:%' AND json_extract(tags,'\$.show')=?
         ORDER BY CAST(json_extract(tags,'\$.season') AS INTEGER),
@@ -263,7 +263,7 @@ void _saveEpisodes(Database db, Channel show, String showId, Map<String, dynamic
             url,
             title,
             show.group,
-            show.logo,
+            (info is Map ? publicArtwork(_text(info['movie_image'])) : null) ?? show.logo,
             jsonEncode(tags),
             '$title ${show.group}'.toLowerCase(),
           ]);

@@ -19,8 +19,8 @@ DESKTOP = {
     "linux": ROOT / "build/linux/x64/release/bundle",
 }
 SOURCE_DIRS = {".github", "android", "assets", "docs", "integration_test", "lib",
-               "linux", "test", "test_driver", "tool", "windows"}
-SOURCE_FILES = {".gitignore", ".gitattributes", ".metadata", "analysis_options.yaml", "pubspec.yaml",
+               "linux","fastlane", "test", "test_driver", "tool", "windows"}
+SOURCE_FILES = {".gitignore", ".gitattributes", ".metadata", "analysis_options.yaml", "l10n.yaml", "pubspec.yaml",
                 "pubspec.lock", "README.md", "README.fr.md", "LICENSE", "CHANGELOG.md",
                 "CONTRIBUTING.md", "SECURITY.md", "PRIVACY.md"}
 FORBIDDEN = {".jks", ".keystore", ".p12", ".pfx", ".pem", ".key", ".pk8", ".sqlite",

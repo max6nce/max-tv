@@ -3,15 +3,19 @@ import 'package:media_kit/media_kit.dart' show MediaKit;
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:flutter/services.dart';
+
+import 'ui/core/device.dart';
 import 'data/catalog.dart';
 import 'data/vault.dart';
 import 'ui/core/theme.dart';
 import 'ui/library_model.dart';
 import 'ui/shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  await Device.initialize();
   runApp(const MaxTvApp());
 }
 
@@ -32,8 +36,6 @@ class MaxTvApp extends StatefulWidget {
 
 class _MaxTvAppState extends State<MaxTvApp> {
   late final library = LibraryModel(widget.catalog, _open)..load();
-  final light = maxTheme(Brightness.light);
-  final dark = maxTheme(Brightness.dark);
 
   @override
   void dispose() {
@@ -48,19 +50,32 @@ class _MaxTvAppState extends State<MaxTvApp> {
       builder: (context, _) => MaterialApp(
         title: 'Max TV',
         debugShowCheckedModeBanner: false,
-        supportedLocales: const [Locale('fr')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: light,
-        darkTheme: dark,
+        locale: library.language == 'system' ? null : Locale(library.language),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        builder: (context, child) => Shortcuts(
+          shortcuts: const {
+            SingleActivator(LogicalKeyboardKey.select): ActivateIntent(),
+            SingleActivator(LogicalKeyboardKey.gameButtonA): ActivateIntent(),
+          },
+          child: FocusFrame(child: child!),
+        ),
+        theme: maxTheme(Brightness.light, library.accent),
+        darkTheme: maxTheme(Brightness.dark, library.accent),
         themeMode: library.theme,
         home: library.initialized
             ? Shell(library: library)
             : Scaffold(
                 body: Center(
                   child: library.failed
-                      ? TextButton(
-                          onPressed: library.load,
-                          child: const Text('Stockage indisponible. Réessayer'),
+                      ? Builder(
+                          builder: (context) => TextButton(
+                            onPressed: library.load,
+                            child: Text(context.t.retryStorage),
+                          ),
                         )
                       : const CircularProgressIndicator(),
                 ),

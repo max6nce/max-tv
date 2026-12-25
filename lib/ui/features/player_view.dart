@@ -9,6 +9,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../../domain/channel.dart';
 import '../../data/catalog.dart';
 import '../core/theme.dart';
+import '../core/device.dart';
 import '../../domain/playback.dart';
 import 'player_options.dart';
 import 'player_controls.dart';
@@ -46,7 +47,77 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
   VideoController? _controller;
   final _events = <StreamSubscription<dynamic>>[];
   final _recovery = Recovery();
-  final _theme = maxTheme(Brightness.dark);
+  late Channel _item = widget.channel;
+  bool _ended = false;
+  bool _floating = false;
+  final _focus = FocusNode();
+  void _mode() {
+    if (!mounted) return;
+    setState(() => _floating = Device.floating.value);
+    if (!_floating) _show();
+  }
+
+  Future<void> _pip() async {
+    if (!await Device.enter() && mounted) _notice(context.t.pipError);
+  }
+
+  Future<void> _advance(Player player) async {
+    if (_item.category != Category.series || widget.catalog == null) return;
+    try {
+      final next = await widget.catalog!.nextEpisode(_item);
+      if (next == null ||
+          !mounted ||
+          player != _player ||
+          !_ended ||
+          _menu ||
+          !player.state.completed) {
+        return;
+      }
+      _release();
+      _recovery.reset();
+      setState(() {
+        _item = next;
+        _ready = _paused = _failed = _ended = false;
+        _resume = _last = _duration = Duration.zero;
+      });
+      await _load();
+    } catch (_) {
+      if (mounted) _notice(context.t.noSeasons);
+    }
+  }
+
+  bool _remote(KeyEvent event) {
+    if (!mounted ||
+        _menu ||
+        _floating ||
+        ModalRoute.of(context)?.isCurrent != true ||
+        event is KeyUpEvent) {
+      return false;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.mediaPlayPause ||
+        (key == LogicalKeyboardKey.mediaPlay && _paused) ||
+        (key == LogicalKeyboardKey.mediaPause && !_paused)) {
+      _toggle();
+      return true;
+    }
+    final ok = key == LogicalKeyboardKey.select || key == LogicalKeyboardKey.enter;
+    final arrow = const [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowRight,
+    ].contains(key);
+    if (!ok && !arrow) return false;
+    final hidden = !_controls;
+    _show();
+    if (ok && (hidden || _focus.hasPrimaryFocus) && _ready) {
+      _toggle();
+      return true;
+    }
+    return hidden;
+  }
+
   Timer? _timeout, _retry, _hide, _watchError, _stable, _checkpoint;
   bool _ready = false,
       _failed = false,
@@ -59,19 +130,21 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
   Duration _resume = Duration.zero;
   Duration _duration = Duration.zero;
   Future<void> _writes = Future.value();
-  bool get _vod => widget.channel.category != Category.live;
+  bool get _vod => _item.category != Category.live;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Device.floating.addListener(_mode);
+    HardwareKeyboard.instance.addHandler(_remote);
     _load();
   }
 
   Future<void> _load() async {
     if (_vod && widget.catalog != null) {
       try {
-        _resume = await widget.catalog!.resumePoint(widget.channel.id);
+        _resume = await widget.catalog!.resumePoint(_item.id);
       } catch (_) {
         // Playback is still possible if history is temporarily unavailable.
       }
@@ -82,21 +155,28 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) _save();
+    if (Platform.isAndroid &&
+        state == AppLifecycleState.paused &&
+        !_floating &&
+        _player?.state.playing == true) {
+      _toggle();
+    }
   }
 
   void _save({bool complete = false}) {
     final player = _player;
     final db = widget.catalog;
+    if (_ended && !complete) return;
     if (!_vod || db == null || !_ready || player == null) return;
     if (player.state.duration > Duration.zero) _duration = player.state.duration;
     if (_duration <= Duration.zero) return;
     final pos = complete ? Duration.zero : player.state.position;
     if (!complete && pos == Duration.zero && !player.state.completed) return;
     _resume = pos;
-    final id = widget.channel.id;
+    final id = _item.id;
     final duration = _duration;
     _writes = _writes.then((_) => db.savePosition(id, pos, duration)).catchError((Object _) {
-      if (mounted) _notice('La position de lecture n’a pas pu être enregistrée.');
+      if (mounted) _notice(context.t.positionError);
     });
   }
 
@@ -172,7 +252,7 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
       );
       if (mounted && current == _player && select != null) await select();
     } catch (_) {
-      if (mounted) _notice('Cette option ou ce fichier est indisponible.');
+      if (mounted) _notice(context.t.optionError);
     } finally {
       _menu = false;
       _show();
@@ -213,14 +293,21 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
       );
       _events.add(
         player.stream.completed.listen((done) {
-          if (!done || player != _player) return;
+          if (player != _player) return;
+          if (!done) {
+            _ended = false;
+            return;
+          }
+          if (_ended) return;
           if (!_ready || (!_vod && player.state.duration == Duration.zero)) {
             suspect();
             return;
           }
           _timeout?.cancel();
           _watchError?.cancel();
+          _ended = true;
           _save(complete: true);
+          unawaited(_advance(player));
           _show();
         }),
       );
@@ -240,14 +327,14 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
         }),
       );
       _armTimeout(player);
-      final item = widget.channel;
+      final item = _item;
       final url = item.url.startsWith('xtream:')
           ? await widget.catalog!.streamUrl(item)
           : item.url;
       if (!mounted || _player != player) return;
       // Start at the saved timestamp during demuxing. Seeking immediately
       // after the first frame can discard the initial Android decoder surface.
-      final start = _vod && _resume >= const Duration(seconds: 1) ? _resume : null;
+      final start = _vod && _resume > Duration.zero ? _resume : null;
       await player.open(Media(url, httpHeaders: item.headers, start: start));
       await controller.waitUntilFirstFrameRendered;
       if (!mounted || _player != player) return;
@@ -301,6 +388,9 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_remote);
+    Device.floating.removeListener(_mode);
+    _focus.dispose();
     _save();
     _release();
     final notify = widget.onSaved;
@@ -332,8 +422,9 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
         },
         child: Focus(
           autofocus: true,
+          focusNode: _focus,
           child: Theme(
-            data: _theme,
+            data: maxTheme(Brightness.dark, accents.indexOf(context.colors.primary)),
             child: Scaffold(
               backgroundColor: Colors.black,
               body: MouseRegion(
@@ -359,9 +450,19 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
                           child: Video(
                             controller: _controller!,
                             controls: null,
+                            pauseUponEnteringBackgroundMode: !Platform.isAndroid,
                             fit: _cover ? BoxFit.cover : BoxFit.contain,
                             subtitleViewConfiguration: SubtitleViewConfiguration(
-                              padding: EdgeInsets.fromLTRB(16, 0, 16, _controls ? 116 : 22),
+                              padding: EdgeInsets.fromLTRB(
+                                16,
+                                0,
+                                16,
+                                _floating
+                                    ? 4
+                                    : _controls
+                                    ? 116
+                                    : 22,
+                              ),
                             ),
                           ),
                         ),
@@ -374,7 +475,7 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
                               if (retrying) ...[
                                 const SizedBox(height: 16),
                                 Text(
-                                  'Reconnexion · ${_recovery.attempts}/${Recovery.delays.length}',
+                                  '${context.t.reconnect} · ${_recovery.attempts}/${Recovery.delays.length}',
                                 ),
                               ],
                             ],
@@ -389,14 +490,11 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
                               children: [
                                 const Icon(Icons.tv_off_rounded, size: 46, color: coral),
                                 const SizedBox(height: 12),
-                                const Text(
-                                  'Flux indisponible',
+                                Text(
+                                  context.t.offline,
                                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                                 ),
-                                const Text(
-                                  'Vérifiez votre connexion ou essayez une autre chaîne.',
-                                  textAlign: TextAlign.center,
-                                ),
+                                Text(context.t.checkNetwork, textAlign: TextAlign.center),
                                 const SizedBox(height: 20),
                                 FilledButton.icon(
                                   onPressed: () {
@@ -405,13 +503,13 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
                                     _start();
                                   },
                                   icon: const Icon(Icons.refresh),
-                                  label: const Text('Réessayer'),
+                                  label: Text(context.t.retry),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      if (_controls || !_ready || _failed)
+                      if (!_floating && (_controls || !_ready || _failed))
                         Align(
                           alignment: Alignment.topCenter,
                           child: ColoredBox(
@@ -432,7 +530,7 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      widget.channel.title,
+                                      context.t.title(_item.title),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w700,
@@ -442,6 +540,12 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
                                       maxLines: 1,
                                     ),
                                   ),
+                                  if (Device.pip && _ready)
+                                    IconButton(
+                                      tooltip: context.t.pip,
+                                      icon: const Icon(Icons.picture_in_picture_alt_rounded),
+                                      onPressed: _pip,
+                                    ),
                                   if (player != null && _ready)
                                     StreamBuilder<int?>(
                                       stream: player.stream.height,
@@ -462,7 +566,7 @@ class _PlayerViewState extends State<PlayerView> with WidgetsBindingObserver {
                             ),
                           ),
                         ),
-                      if (_controls && player != null && _ready)
+                      if (!_floating && _controls && player != null && _ready)
                         Align(
                           alignment: Alignment.bottomCenter,
                           child: SafeArea(

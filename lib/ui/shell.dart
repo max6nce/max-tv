@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/device.dart';
+import 'features/watching_view.dart';
 import 'core/navigation.dart';
 import 'core/theme.dart';
 import 'features/catalog_view.dart';
@@ -17,10 +19,11 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   Section section = Section.home;
+  int _revision=0;
   Section previous = Section.home;
 
   void select(Section next) => setState(() {
-    if (next == Section.settings) previous = section;
+    if (next == Section.settings && section!=next) previous = section;
     section = next;
   });
 
@@ -28,6 +31,13 @@ class _ShellState extends State<Shell> {
 
   Widget _body(double gutter) {
     final model = widget.library;
+    if (section == Section.watching) {
+      return WatchingView(
+        key: ValueKey((model.catalog.viewer,_revision)),
+        catalog: model.catalog,
+        gutter: gutter,
+      );
+    }
     if (section == Section.settings || (section == Section.home && model.lists.isEmpty)) {
       return SingleChildScrollView(
         key: ValueKey(section),
@@ -38,7 +48,7 @@ class _ShellState extends State<Shell> {
       );
     }
     return CatalogView(
-      key: ValueKey(section),
+      key: ValueKey((section, model.catalog.viewer,_revision)),
       library: model,
       section: section,
       gutter: gutter,
@@ -49,9 +59,10 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final mobile = constraints.maxWidth < 680;
+        final mobile = !Device.tv && constraints.maxWidth < 680;
         final wide =
-            constraints.maxWidth >= 1050 && MediaQuery.textScalerOf(context).scale(16) <= 21;
+            (constraints.maxWidth >= 1050 || Device.tv && constraints.maxWidth >= 900) &&
+            MediaQuery.textScalerOf(context).scale(16) <= 21;
         final gutter = mobile ? 18.0 : (wide ? 36.0 : 24.0);
         final settings = section == Section.settings;
         final dark = context.colors.brightness == Brightness.dark;
@@ -98,7 +109,7 @@ class _ShellState extends State<Shell> {
                                             ),
                                           )
                                         : Text(
-                                            section.label,
+                                            context.t.local(section.label),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -108,23 +119,47 @@ class _ShellState extends State<Shell> {
                                             ),
                                           ),
                                   ),
+                                  if (!settings && widget.library.lists.isNotEmpty)
+                                    IconButton(
+                                      key: const ValueKey('global-search'),
+                                      tooltip: context.t.globalSearch,
+                                      icon: const Icon(Icons.search_rounded),
+                                      onPressed: () async { await Navigator.push<void>(
+                                        context,
+                                        MaterialPageRoute<void>(
+                                          builder: (context) => Scaffold(
+                                            appBar: AppBar(title: Text(context.t.globalSearch)),
+                                            body: SafeArea(
+                                              child: CatalogView(
+                                                library: widget.library,
+                                                section: Section.home,
+                                                gutter: gutter,
+                                                searching: true,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ); if(mounted)setState(()=>_revision++);},
+                                    ),
                                   if (showAdd)
                                     IconButton(
                                       key: const ValueKey('add-playlist'),
-                                      tooltip: 'Importer une playlist',
+                                      tooltip: context.t.importPlaylist,
                                       onPressed: () => showImport(context, widget.library),
                                       icon: const Icon(Icons.add_circle_outline_rounded),
                                     ),
                                   if (mobile && !settings)
                                     IconButton(
                                       key: Section.settings.key,
-                                      tooltip: Section.settings.label,
+                                      tooltip: context.t.local(Section.settings.label),
                                       onPressed: () => select(Section.settings),
                                       icon: const Icon(Icons.settings_outlined),
                                     ),
                                   if (!mobile && !settings)
                                     IconButton(
-                                      tooltip: dark ? 'Thème clair' : 'Thème sombre',
+                                      tooltip: dark
+                                          ? context.t.lightTheme
+                                          : context.t.darkTheme,
                                       onPressed: () => widget.library.setTheme(
                                         dark ? ThemeMode.light : ThemeMode.dark,
                                       ),

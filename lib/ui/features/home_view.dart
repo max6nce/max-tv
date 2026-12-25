@@ -20,7 +20,7 @@ class HomeView extends StatelessWidget {
           key: const ValueKey('import-xtream'),
           icon: Icons.person_outline_rounded,
           title: 'Xtream Codes',
-          subtitle: 'Serveur et identifiants',
+          subtitle: context.t.credentials,
           color: context.colors.primary,
           horizontal: horizontal,
           onTap: () => showImport(context, library, xtream: true),
@@ -28,8 +28,8 @@ class HomeView extends StatelessWidget {
         _Source(
           key: const ValueKey('import-url'),
           icon: Icons.link_rounded,
-          title: 'Depuis une URL',
-          subtitle: 'Lien M3U ou M3U8',
+          title: context.t.fromUrl,
+          subtitle: context.t.link,
           color: context.colors.brightness == Brightness.dark
               ? const Color(0xFF5FD8C7)
               : const Color(0xFF007766),
@@ -39,8 +39,8 @@ class HomeView extends StatelessWidget {
         _Source(
           key: const ValueKey('import-file'),
           icon: Icons.folder_open_rounded,
-          title: 'Fichier local',
-          subtitle: 'Playlist sur cet appareil',
+          title: context.t.localFile,
+          subtitle: context.t.playlistHere,
           color: context.colors.brightness == Brightness.dark
               ? const Color(0xFFC1A6FF)
               : const Color(0xFF6946A3),
@@ -91,8 +91,8 @@ class HomeView extends StatelessWidget {
                             color: const Color(0xBE261D2B),
                             borderRadius: BorderRadius.circular(24),
                           ),
-                          child: const Text(
-                            'MAX TV   /   BÊTA 1',
+                          child: Text(
+                            context.t.badge,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -103,7 +103,7 @@ class HomeView extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          'Ajoutez votre première source',
+                          context.t.welcome,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: compact ? 29 : 44,
@@ -113,8 +113,8 @@ class HomeView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'Retrouvez vos chaînes, films et séries dans une seule bibliothèque.',
+                        Text(
+                          context.t.intro,
                           style: TextStyle(color: Color(0xFFEDE7F1), fontSize: 16, height: 1.4),
                         ),
                       ],
@@ -151,7 +151,7 @@ class HomeView extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Max TV ne fournit aucune chaîne. Importez uniquement les contenus que vous êtes autorisé à regarder.',
+                    context.t.disclaimer,
                     style: TextStyle(color: context.colors.onSurfaceVariant, height: 1.4),
                   ),
                 ),

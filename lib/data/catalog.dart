@@ -20,7 +20,11 @@ const pageSize = 60;
 
 /// Only immutable data crosses the isolate boundary.
 class Catalog {
-  const Catalog(this.path, {this._key});
+  const Catalog(this.path, {this._key, this.viewer = 1});
+  final int viewer;
+  Catalog forViewer(int id) => Catalog(path, key: _key, viewer: id);
+  String get _favorite =>
+      'EXISTS(SELECT 1 FROM viewer_favorites f WHERE f.viewer=$viewer AND f.channel=c.id) AS is_favorite';
   final String? _key;
 
   static bool mayCreateKey(String path) {
@@ -109,8 +113,56 @@ class Catalog {
       CREATE INDEX IF NOT EXISTS by_list ON channels(playlist,id);
       CREATE INDEX IF NOT EXISTS saved ON channels(id) WHERE favorite=1;
     ''');
+    // Serialize the one-time transfer, including when two windows start together.
+    db.execute('''
+      BEGIN IMMEDIATE;
+      CREATE TABLE IF NOT EXISTS viewers(id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+      INSERT OR IGNORE INTO viewers VALUES(1,'');
+      CREATE TABLE IF NOT EXISTS viewer_favorites(
+        viewer INTEGER REFERENCES viewers(id) ON DELETE CASCADE,
+        channel INTEGER REFERENCES channels(id) ON DELETE CASCADE,
+        PRIMARY KEY(viewer,channel)
+      ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS viewer_playback(
+        viewer INTEGER REFERENCES viewers(id) ON DELETE CASCADE,
+        channel INTEGER REFERENCES channels(id) ON DELETE CASCADE,
+        elapsed INTEGER NOT NULL,total INTEGER NOT NULL,updated INTEGER NOT NULL,
+        PRIMARY KEY(viewer,channel)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS viewer_recent ON viewer_playback(viewer,updated DESC);
+    ''');
+    if (db.select("SELECT 1 FROM preferences WHERE key='viewer_migration'").isEmpty) {
+      db.execute('''
+        INSERT INTO viewer_favorites SELECT 1,id FROM channels WHERE favorite=1;
+        INSERT INTO viewer_playback SELECT 1,channel,elapsed,total,updated FROM playback;
+        UPDATE channels SET favorite=0 WHERE favorite=1;
+        DELETE FROM playback;
+        INSERT INTO preferences VALUES('viewer_migration','1');
+      ''');
+    }
+    db.execute('COMMIT');
     installSearch(db);
   }, migrate: true);
+
+  Future<Map<String, String>> preferences() => _run(
+    (db) => {
+      for (final r in db.select('SELECT key,value FROM preferences'))
+        r['key'] as String: r['value'] as String,
+    },
+  );
+  Future<void> preference(String key, String value) =>
+      _run((db) => db.execute('INSERT OR REPLACE INTO preferences VALUES(?,?)', [key, value]));
+  Future<Map<int, String>> viewers() => _run(
+    (db) => {
+      for (final r in db.select('SELECT id,name FROM viewers ORDER BY id'))
+        r['id'] as int: r['name'] as String,
+    },
+  );
+  Future<int> addViewer(String name) => _run((db) {
+    if (name.trim().isEmpty || name.trim().runes.length > 80) throw ArgumentError();
+    db.execute('INSERT INTO viewers(name) VALUES(?)', [name.trim()]);
+    return db.lastInsertRowId;
+  });
 
   Future<String?> appearance() => _run(
     (db) =>
@@ -149,11 +201,16 @@ class Catalog {
       _run((db) => db.execute('DELETE FROM playlists WHERE id=?', [id]));
 
   Future<void> setFavorite(int id, bool value) => _run(
-    (db) => db.execute('UPDATE channels SET favorite=? WHERE id=?', [value ? 1 : 0, id]),
+    (db) => db.execute(
+      value
+          ? 'INSERT OR IGNORE INTO viewer_favorites SELECT ?,id FROM channels WHERE id=?'
+          : 'DELETE FROM viewer_favorites WHERE viewer=? AND channel=?',
+      [viewer, id],
+    ),
   );
 
   Future<List<String>> groups(ChannelFilter filter) => _run((db) {
-    final conditions = _where(filter, groups: true);
+    final conditions = _where(filter, viewer, groups: true);
     return db
         .select(
           'SELECT DISTINCT section FROM channels c WHERE ${conditions.sql} ORDER BY section COLLATE NOCASE',
@@ -165,14 +222,14 @@ class Catalog {
 
   Future<List<Channel>> page(ChannelFilter filter, {int after = 0}) => _run((db) {
     final indexed = useSearchIndex(db, filter.query);
-    final conditions = _where(filter, indexed: indexed);
+    final conditions = _where(filter, viewer, indexed: indexed);
     final source = indexed
         ? 'channel_search JOIN channels c ON channel_search.rowid=c.id'
         : 'channels c';
     final cursor = indexed ? 'channel_search.rowid' : 'c.id';
     final rows = db.select(
       '''
-      SELECT c.*,p.name AS list_name FROM $source JOIN playlists p ON c.playlist=p.id
+      SELECT c.*,$_favorite,p.name AS list_name FROM $source JOIN playlists p ON c.playlist=p.id
       WHERE $cursor>? AND ${conditions.sql} ORDER BY $cursor LIMIT ?
     ''',
       [after, ...conditions.args, pageSize],
@@ -183,7 +240,7 @@ class Catalog {
   // Refresh only the visible rows, even after a long scroll through a large playlist.
   Future<List<Channel>> refreshGuide(List<int> ids) => _run((db) {
     final rows = db.select(
-      '''SELECT c.*,p.name AS list_name FROM channels c
+      '''SELECT c.*,$_favorite,p.name AS list_name FROM channels c
         JOIN playlists p ON c.playlist=p.id WHERE c.id IN (SELECT value FROM json_each(?))''',
       [jsonEncode(ids)],
     );
@@ -229,7 +286,7 @@ class Catalog {
       logo: publicArtwork(row['logo'] as String?),
       playlist: row['list_name'] as String,
       playlistId: playlist,
-      favorite: row['favorite'] == 1,
+      favorite: row['is_favorite'] == 1,
       attributes: attributes,
       programmes: programmes,
     );
@@ -243,7 +300,8 @@ class Catalog {
 }
 
 ({String sql, List<Object> args}) _where(
-  ChannelFilter filter, {
+  ChannelFilter filter,
+  int viewer, {
   bool groups = false,
   bool indexed = false,
 }) {
@@ -255,7 +313,9 @@ class Catalog {
     args.add(value);
   }
 
-  if (filter.favorites) terms.add('c.favorite=1');
+  if (filter.favorites) {
+    add('c.id IN (SELECT channel FROM viewer_favorites WHERE viewer=?)', viewer);
+  }
   if (!filter.favorites && filter.query.isEmpty) terms.add("c.url NOT LIKE 'xtream:series:%'");
   add('c.kind=?', filter.category?.name);
   add('c.playlist=?', filter.playlist);

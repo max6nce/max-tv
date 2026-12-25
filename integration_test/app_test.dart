@@ -48,6 +48,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 450));
     }
 
+    await db.initialize();
+    await db.preference('language', 'fr');
     await tester.pumpWidget(MaxTvApp(catalog: db));
     await tap(key('import-url'));
     await tester.enterText(

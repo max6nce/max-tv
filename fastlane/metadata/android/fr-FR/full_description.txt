@@ -1,0 +1,17 @@
+Max TV organise vos chaînes en direct, films et séries issus de vos propres sources IPTV. La bibliothèque démarre vide : importez des playlists M3U/M3U8 ou connectez des profils Xtream Codes, et n’ajoutez que des sources que vous êtes autorisé à consulter.
+
+Fonctionnalités :
+- Import de playlists M3U/M3U8 par URL ou fichier local.
+- Plusieurs profils Xtream Codes avec direct, films, séries, épisodes et guide XMLTV.
+- Recherche globale, catégories et favoris.
+- Lecture avec sélection des pistes audio, des sous-titres et de la qualité, plein écran et Picture-in-Picture.
+- Reprise exacte, enchaînement automatique de l’épisode suivant et reconnexion après une interruption.
+- Onglet « En cours de visionnage » avec affiches et barres de progression.
+- Plusieurs profils utilisateurs avec favoris et historiques indépendants.
+- Thèmes clair, sombre et système, avec couleurs d’accent personnalisables.
+- Interface en français et en anglais, ou langue du système.
+- Un seul APK pour Android mobile, Android TV et Google TV, avec navigation complète à la télécommande.
+
+Confidentialité : aucune publicité, aucune télémétrie, aucun compte. Profils, favoris et historique de lecture sont conservés dans un catalogue local chiffré. Les identifiants restent dans le coffre sécurisé du système.
+
+Max TV est un logiciel libre sous GPLv3 et utilise FFmpeg sous LGPLv3 ou ultérieure. Il ne fournit aucune chaîne, aucun abonnement ni aucun contenu.

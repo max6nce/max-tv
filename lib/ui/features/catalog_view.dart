@@ -16,10 +16,12 @@ class CatalogView extends StatefulWidget {
     super.key,
     required this.library,
     required this.section,
+    this.searching = false,
     required this.gutter,
   });
   final LibraryModel library;
   final Section section;
+  final bool searching;
   final double gutter;
   @override
   State<CatalogView> createState() => _CatalogViewState();
@@ -39,7 +41,9 @@ class _CatalogViewState extends State<CatalogView> {
   Future<List<Watched>>? _recent;
 
   void _readHistory() {
-    if (!mounted || widget.section != Section.home || _lists.isEmpty) return;
+    if (!mounted || widget.searching || widget.section != Section.home || _lists.isEmpty) {
+      return;
+    }
     final recent = widget.library.catalog.recentlyWatched(playlist: _source?.id);
     setState(() {
       _recent = recent;
@@ -209,7 +213,7 @@ class _CatalogViewState extends State<CatalogView> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Favori non enregistré.')));
+            .showSnackBar(SnackBar(content: Text(context.t.saveError)));
       }
     }
   }
@@ -222,7 +226,7 @@ class _CatalogViewState extends State<CatalogView> {
       if (!mounted) return;
       final choice = await showDialog<int>(
         context: context,
-        builder: (_) => _Choices(title: group ? 'Catégories' : 'Playlists', labels: labels),
+        builder: (_) => _Choices(title: group ? context.t.groups : 'Playlists', labels: labels),
       );
       if (!mounted || choice == null) return;
       if (group) {
@@ -236,7 +240,7 @@ class _CatalogViewState extends State<CatalogView> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Filtres indisponibles.')));
+            .showSnackBar(SnackBar(content: Text(context.t.filtersError)));
       }
     }
   }
@@ -244,12 +248,12 @@ class _CatalogViewState extends State<CatalogView> {
   @override
   Widget build(BuildContext context) {
     final empty = _lists.isEmpty
-        ? 'Aucune playlist importée'
+        ? context.t.noList
         : _group != null || _search.text.isNotEmpty || _source != null
-        ? 'Aucun résultat'
+        ? context.t.noMatch
         : _filter.favorites
-        ? 'Aucun favori'
-        : 'Aucun contenu dans cette rubrique';
+        ? context.t.noFavorites
+        : context.t.noItems;
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: widget.gutter),
@@ -275,7 +279,9 @@ class _CatalogViewState extends State<CatalogView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (_lists.isNotEmpty && widget.section == Section.home)
+                    if (!widget.searching &&
+                        _lists.isNotEmpty &&
+                        widget.section == Section.home)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 14),
                         child: Wrap(
@@ -283,12 +289,14 @@ class _CatalogViewState extends State<CatalogView> {
                           spacing: 12,
                           runSpacing: 4,
                           children: [
-                            const Text(
-                              'Ma bibliothèque',
+                            Text(
+                              context.t.library,
                               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                             ),
                             Text(
-                              '${_source?.size ?? _lists.fold<int>(0, (n, p) => n + p.size)} contenus',
+                              context.t.items(
+                                _source?.size ?? _lists.fold<int>(0, (n, p) => n + p.size),
+                              ),
                               style: TextStyle(color: context.colors.onSurfaceVariant),
                             ),
                           ],
@@ -297,9 +305,10 @@ class _CatalogViewState extends State<CatalogView> {
                     TextField(
                       key: const ValueKey('channel-search'),
                       controller: _search,
+                      autofocus: widget.searching,
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search_rounded),
-                        hintText: 'Chaîne, film, série, catégorie…',
+                        hintText: context.t.hint,
                         filled: true,
                         fillColor: context.colors.surfaceContainer,
                         border: OutlineInputBorder(
@@ -309,7 +318,7 @@ class _CatalogViewState extends State<CatalogView> {
                         suffixIcon: _search.text.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: 'Effacer',
+                                tooltip: context.t.clear,
                                 icon: const Icon(Icons.close),
                                 onPressed: () {
                                   _search.clear();
@@ -339,7 +348,7 @@ class _CatalogViewState extends State<CatalogView> {
                               ),
                               label: Text(
                                 group
-                                    ? (_group ?? 'Catégories')
+                                    ? (context.t.local(_group ?? context.t.groups))
                                     : (_source?.name ?? 'Playlists'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -388,10 +397,7 @@ class _CatalogViewState extends State<CatalogView> {
                     child: _busy
                         ? const CircularProgressIndicator()
                         : _failed
-                        ? TextButton(
-                            onPressed: _load,
-                            child: const Text('Lecture de la liste impossible. Réessayer'),
-                          )
+                        ? TextButton(onPressed: _load, child: Text(context.t.listFailure))
                         : _items.isEmpty
                         ? Text(empty)
                         : const SizedBox.shrink(),
@@ -450,7 +456,7 @@ class _ChoicesState extends State<_Choices> {
                 itemBuilder: (context, index) {
                   final i = indices[index];
                   return ListTile(
-                    title: Text(i < 0 ? 'Toutes' : widget.labels[i]),
+                    title: Text(i < 0 ? context.t.all : context.t.local(widget.labels[i])),
                     onTap: () => Navigator.pop(context, i),
                   );
                 },

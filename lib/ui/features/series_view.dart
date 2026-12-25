@@ -27,7 +27,7 @@ class _SeriesViewState extends State<SeriesView> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Favori non enregistré.')));
+            .showSnackBar(SnackBar(content: Text(context.t.saveError)));
       }
     }
   }
@@ -53,13 +53,15 @@ class _SeriesViewState extends State<SeriesView> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        error is PlaylistException ? error.message : 'Saisons indisponibles.',
+                        error is PlaylistException
+                            ? context.t.failure(error.message)
+                            : context.t.noSeasons,
                       ),
                       TextButton(
                         onPressed: () => setState(() {
                           request = widget.catalog.episodes(widget.show);
                         }),
-                        child: const Text('Réessayer'),
+                        child: Text(context.t.retry),
                       ),
                     ],
                   );
@@ -71,20 +73,20 @@ class _SeriesViewState extends State<SeriesView> {
                 return ListView(
                   padding: const EdgeInsets.all(18),
                   children: [
-                    if (data.cached)
-                      const Text(
-                        'Serveur indisponible · Épisodes enregistrés sur cet appareil',
-                      ),
+                    if (data.cached) Text(context.t.cached),
                     if (widget.show.attributes['plot'] case final String plot)
                       Padding(padding: const EdgeInsets.only(bottom: 18), child: Text(plot)),
                     for (final (index, items) in seasons.values.indexed)
                       ExpansionTile(
                         initiallyExpanded: index == 0,
                         title: Text(
-                          items.first.attributes['seasonName']!,
+                          items.first.attributes['seasonName'] ==
+                                  "Saison ${items.first.attributes['season']}"
+                              ? "${context.t.season} ${items.first.attributes['season']}"
+                              : items.first.attributes['seasonName']!,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        subtitle: Text('${items.length} épisode(s)'),
+                        subtitle: Text(context.t.episodes(items.length)),
                         children: [
                           for (final item in items)
                             ListTile(
@@ -93,7 +95,7 @@ class _SeriesViewState extends State<SeriesView> {
                                 color: context.colors.primary,
                               ),
                               title: Text(
-                                '${item.attributes["episode"]} · ${item.attributes["episodeName"]}',
+                                '${item.attributes["episode"]} · ${context.t.title(item.attributes["episodeName"]!)}',
                               ),
                               subtitle: item.attributes['plot'] == null
                                   ? null
@@ -104,8 +106,8 @@ class _SeriesViewState extends State<SeriesView> {
                                     ),
                               trailing: IconButton(
                                 tooltip: (saved[item.id] ?? item.favorite)
-                                    ? 'Retirer des favoris'
-                                    : 'Ajouter aux favoris',
+                                    ? context.t.unfavorite
+                                    : context.t.favorite,
                                 icon: Icon(
                                   (saved[item.id] ?? item.favorite)
                                       ? Icons.favorite

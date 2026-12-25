@@ -23,6 +23,53 @@ void main() {
   });
   tearDown(() => folder.delete(recursive: true));
 
+  test('Migration v0.1, historique précis et favoris isolés', () async {
+    await db.importFile(
+      'demo',
+      bytes: utf8.encode('#EXTM3U\n#EXTINF:-1,Film A\nhttps://test.invalid/a.mp4'),
+    );
+    final id = (await db.page(filter())).single.id;
+    final old = sqlite3.open(db.path);
+    old.execute('''DROP TABLE viewer_playback; DROP TABLE viewer_favorites; DROP TABLE viewers;
+      DELETE FROM preferences WHERE key='viewer_migration';
+      UPDATE channels SET favorite=1;
+      INSERT INTO playback VALUES($id,12345,60000,1);''');
+    old.close();
+    await db.initialize();
+    expect((await db.recentlyWatched()).single.position.inMilliseconds, 12345);
+    expect((await db.page(filter())).single.favorite, isTrue);
+    final second = db.forViewer(await db.addViewer('B'));
+    expect(await second.recentlyWatched(), isEmpty);
+    expect((await second.refreshGuide([id])).single.favorite, isFalse);
+    await second.savePosition(
+      id,
+      const Duration(milliseconds: 423),
+      const Duration(minutes: 1),
+    );
+    await second.setFavorite(id, true);
+    await db.clearHistory();
+    await db.setFavorite(id, false);
+    await db.initialize();
+    expect((await db.page(filter())).single.favorite, isFalse);
+    expect(await db.recentlyWatched(), isEmpty);
+    expect((await second.recentlyWatched()).single.item.favorite, isTrue);
+    expect((await second.resumePoint(id)).inMilliseconds, 423);
+  });
+  test('Recherche globale et ordre M3U multi-saison', () async {
+    await db.importFile(
+      'demo',
+      bytes: utf8.encode(
+        '#EXTM3U\n#EXTINF:-1,Max S02E01\nhttps://test.invalid/a.mp4\n#EXTINF:-1,Max S01E02\nhttps://test.invalid/b.mp4\n#EXTINF:-1,Max pro S01E03\nhttps://test.invalid/c.mp4\n#EXTINF:-1,Max Movie\nhttps://test.invalid/d.mp4\n#EXTINF:-1 tvg-type="live",Max Live\nhttps://test.invalid/e',
+      ),
+    );
+    final rows = await db.page(filter('max'));
+    expect(rows.map((c) => c.category).toSet(), Category.values.toSet());
+    expect((await db.nextEpisode(rows[1]))?.id, rows.first.id);
+    expect(await db.nextEpisode(rows.first), isNull);
+    await db.preference('autoplay', 'false');
+    expect(await db.nextEpisode(rows[1]), isNull);
+  });
+
   test('Reprises par source, actualisation, fin du film et suppression', () async {
     final data = utf8.encode(
       '#EXTM3U\n#EXTINF:-1,Film A\nhttps://test.invalid/a.mp4\n#EXTINF:-1 tvg-type="live",Chaîne\nhttps://test.invalid/live',
@@ -43,6 +90,8 @@ void main() {
     expect(recent.single.position, time);
     expect(await db.recentlyWatched(playlist: rows[2].playlistId), isEmpty);
     await db.savePosition(rows.first.id, const Duration(minutes: 58), total);
+    expect(await db.resumePoint(rows.first.id), const Duration(minutes: 58));
+    await db.savePosition(rows.first.id, total, total);
     expect(await db.recentlyWatched(), isEmpty);
     await db.savePosition(rows.first.id, time, total);
     await db.remove(rows.first.playlistId);

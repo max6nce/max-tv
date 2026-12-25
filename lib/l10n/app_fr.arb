@@ -1,0 +1,262 @@
+{
+  "@@locale": "fr",
+  "retryStorage": "Stockage indisponible. Réessayer",
+  "globalSearch": "Recherche globale",
+  "resume": "En cours",
+  "noHistory": "Aucune lecture en cours",
+  "removeHistory": "Retirer de la liste",
+  "addViewer": "Ajouter un utilisateur",
+  "viewerName": "Nom de l’utilisateur",
+  "create": "Créer",
+  "accent": "Couleur d’accent",
+  "coral": "Corail",
+  "mint": "Menthe",
+  "blue": "Bleu",
+  "lilac": "Lilas",
+  "amber": "Ambre",
+  "autoplay": "Lire automatiquement l’épisode suivant",
+  "viewers": "Profils utilisateurs",
+  "shared": "Les playlists sont partagées. Chaque utilisateur a ses propres favoris et reprises.",
+  "mainViewer": "Profil principal",
+  "pip": "Image dans l’image",
+  "pipError": "Mode image dans l’image indisponible.",
+  "home": "Accueil",
+  "live": "TV en direct",
+  "movies": "Films",
+  "series": "Séries",
+  "favorites": "Favoris",
+  "settings": "Paramètres",
+  "watching": "En cours de visionnage",
+  "liveShort": "Direct",
+  "liveBadge": "DIRECT",
+  "importPlaylist": "Importer une playlist",
+  "lightTheme": "Thème clair",
+  "darkTheme": "Thème sombre",
+  "unfavorite": "Retirer des favoris",
+  "favorite": "Ajouter aux favoris",
+  "details": "Informations",
+  "saveError": "Favori non enregistré.",
+  "groups": "Catégories",
+  "filtersError": "Filtres indisponibles.",
+  "noList": "Aucune playlist importée",
+  "noMatch": "Aucun résultat",
+  "noFavorites": "Aucun favori",
+  "noItems": "Aucun contenu dans cette rubrique",
+  "library": "Ma bibliothèque",
+  "hint": "Chaîne, film, série, catégorie…",
+  "clear": "Effacer",
+  "listFailure": "Lecture de la liste impossible. Réessayer",
+  "all": "Toutes",
+  "nextProgram": "Ensuite",
+  "section": "Rubrique",
+  "group": "Catégorie",
+  "year": "Année",
+  "rating": "Note",
+  "director": "Réalisation",
+  "cast": "Distribution",
+  "summary": "Résumé",
+  "releaseDate": "Sortie",
+  "tvId": "Identifiant TV",
+  "tvName": "Nom TV",
+  "country": "Pays",
+  "language": "Langue",
+  "shift": "Décalage TV",
+  "replay": "Replay",
+  "recording": "Enregistrement",
+  "number": "Numéro",
+  "duration": "Durée",
+  "close": "Fermer",
+  "seasons": "Voir les saisons",
+  "play": "Lire",
+  "credentials": "Serveur et identifiants",
+  "fromUrl": "Depuis une URL",
+  "link": "Lien M3U ou M3U8",
+  "localFile": "Fichier local",
+  "playlistHere": "Playlist sur cet appareil",
+  "badge": "MAX TV   /   BÊTA 1",
+  "welcome": "Ajoutez votre première source",
+  "intro": "Retrouvez vos chaînes, films et séries dans une seule bibliothèque.",
+  "disclaimer": "Max TV ne fournit aucune chaîne. Importez uniquement les contenus que vous êtes autorisé à regarder.",
+  "guideError": " · Guide TV indisponible",
+  "pickerError": "Impossible d’ouvrir le sélecteur de fichiers.",
+  "importError": "Impossible d’importer cette source. Vérifiez le fichier et l’espace disponible.",
+  "login": "Connexion Xtream Codes",
+  "refreshProfile": "Actualiser le profil",
+  "refreshList": "Actualiser la playlist",
+  "file": "Fichier",
+  "server": "URL du serveur",
+  "username": "Nom d’utilisateur",
+  "password": "Mot de passe",
+  "pick": "Choisir un fichier M3U ou M3U8",
+  "address": "URL de la playlist",
+  "profileName": "Nom du profil (facultatif)",
+  "listName": "Nom de la liste (facultatif)",
+  "secureLogin": "Privilégiez HTTPS. Avec HTTP, vos identifiants circulent en clair. Une reconnexion au même compte met à jour son profil.",
+  "replaceList": "Un fichier portant le même nom de liste actualise la liste existante.",
+  "secureList": "L’adresse et les chaînes seront enregistrées sur cet appareil. Privilégiez HTTPS.",
+  "importing": "Import en cours…",
+  "cancel": "Annuler",
+  "connect": "Se connecter",
+  "importAction": "Importer",
+  "refresh": "Actualiser",
+  "playback": "Lecture",
+  "unmute": "Activer le son",
+  "mute": "Couper le son",
+  "options": "Options de lecture",
+  "exitFullscreen": "Quitter le plein écran",
+  "fullscreen": "Plein écran",
+  "subtitles": "Sous-titres",
+  "fit": "Ajuster à l’écran",
+  "cover": "Remplir l’écran",
+  "restart": "Reprendre au début",
+  "quality": "Qualité vidéo",
+  "auto": "Automatique",
+  "audio": "Piste audio",
+  "noAudio": "Aucune piste audio détectée",
+  "off": "Désactivés",
+  "loadSubs": "Charger un fichier SRT ou VTT",
+  "subLimit": "UTF-8 · 2 Mio maximum",
+  "positionError": "La position de lecture n’a pas pu être enregistrée.",
+  "optionError": "Cette option ou ce fichier est indisponible.",
+  "offline": "Flux indisponible",
+  "checkNetwork": "Vérifiez votre connexion ou essayez une autre chaîne.",
+  "retry": "Réessayer",
+  "resumeTitle": "Reprendre la lecture",
+  "prev": "Précédent",
+  "next": "Suivant",
+  "noSeasons": "Saisons indisponibles.",
+  "cached": "Serveur indisponible · Épisodes enregistrés sur cet appareil",
+  "deleteAccount": "Supprimer le profil ?",
+  "deleteList": "Supprimer la playlist ?",
+  "remove": "Supprimer",
+  "removeError": "Suppression impossible.",
+  "lists": "Mes playlists",
+  "addList": "Ajouter une playlist ou un profil",
+  "appearance": "Apparence",
+  "dark": "Sombre",
+  "light": "Clair",
+  "system": "Système",
+  "privacy": "Confidentialité",
+  "encrypted": "Catalogue chiffré sur cet appareil",
+  "statistics": "Max TV ne collecte aucune statistique d’utilisation. Les sources de vos playlists reçoivent les demandes de contenus et de logos.",
+  "clearHistory": "Effacer les reprises de lecture",
+  "confirmClear": "Effacer toutes les reprises ?",
+  "clearInfo": "Les positions enregistrées pour ce profil seront supprimées. Vos favoris seront conservés.",
+  "cleared": "Reprises effacées.",
+  "clearError": "Impossible d’effacer les reprises.",
+  "about": "À propos",
+  "version": "Max TV  •  0.2.0 bêta 1  •  GPLv3",
+  "sources": "Aucune chaîne n’est fournie. Utilisez des sources de confiance et privilégiez HTTPS.",
+  "licenses": "Licences open source",
+  "ungrouped": "Sans catégorie",
+  "season": "Saison",
+  "episode": "Épisode",
+  "channel": "Chaîne",
+  "video": "Vidéo",
+  "track": "Piste",
+  "resolution": "Image reçue",
+  "reconnect": "Reconnexion",
+  "items": "{count} contenus",
+  "@items": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodes": "{count} épisode(s)",
+  "@episodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ignored": " · {count} ignorée(s)",
+  "@ignored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imported": "{count} contenu(s) importé(s)",
+  "@imported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "update": "Mettre à jour « {name} » depuis sa source ? Les favoris des flux conservés resteront disponibles.",
+  "@update": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDelete": "« {name} », ses chaînes et ses favoris seront retirés de cet appareil pour tous les utilisateurs. Le fichier d’origine restera intact.",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorEncryptionUnavailable": "Chiffrement indisponible.",
+  "errorLibraryBusy": "Catalogue occupé.",
+  "errorCouldNotAccessTheLocalLibrary": "Impossible d’accéder au catalogue local.",
+  "errorRemotePlaylistNotFound": "Playlist distante introuvable.",
+  "errorRedirectRefusedUseTheProviderS": "Redirection refusée. Utilisez le lien final du fournisseur.",
+  "errorHttpErrorCodeCheckTheSource": "Erreur HTTP {code}. Vérifiez la source et les droits d’accès.",
+  "@errorHttpErrorCodeCheckTheSource": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPlaylistExceedsMib": "La liste dépasse 64 Mio.",
+  "errorThisUrlReturnsAWebPage": "Cette URL renvoie une page web. Utilisez le lien direct de la playlist.",
+  "errorConnectionTimedOutTryAgain": "Délai de connexion dépassé. Réessayez.",
+  "errorCouldNotVerifyTheSourceCertificate": "Impossible de vérifier le certificat de la source.",
+  "errorConnectionInterruptedCheckTheNetworkAnd": "Connexion interrompue. Vérifiez le réseau et l’adresse.",
+  "errorEnterAValidHttpOrHttps": "Entrez une URL HTTP ou HTTPS valide.",
+  "errorInvalidPlaylistFormatOrEncoding": "Le format ou l’encodage de cette liste est invalide.",
+  "errorCouldNotReadTheSelectedFile": "Impossible de lire le fichier sélectionné.",
+  "errorLineTooLongCheckTheFile": "Ligne trop longue. Vérifiez le format du fichier.",
+  "errorSourceContainsNoMUPlaylist": "La source ne contient pas de playlist M3U.",
+  "errorLocalHlsManifestImportItsUrl": "Manifeste HLS local. Importez son URL ou une liste de chaînes HTTP(S).",
+  "errorInvalidHlsManifest": "Manifeste HLS incorrect.",
+  "errorMaximumOfChannelsPerPlaylist": "Maximum de 250 000 chaînes par liste.",
+  "errorNoValidHttpOrHttpsChannels": "Aucune chaîne HTTP ou HTTPS valide dans cette liste.",
+  "errorTvGuideTooLarge": "Guide trop volumineux.",
+  "errorProfileNotFound": "Profil introuvable.",
+  "errorSecureStorageIsRequired": "Le stockage sécurisé est requis.",
+  "errorSeriesNotFound": "Série introuvable.",
+  "errorUnreadableXtreamLibrary": "Catalogue Xtream illisible.",
+  "errorNoContentAvailableForThisProfile": "Aucun contenu disponible pour ce profil.",
+  "errorCouldNotSyncThisXtreamCodes": "Impossible de synchroniser ce profil Xtream Codes.",
+  "errorNoEpisodesAvailableForThisSeries": "Aucun épisode disponible pour cette série.",
+  "errorSignInFailedCheckYourUsername": "Connexion refusée. Vérifiez le nom d’utilisateur et le mot de passe.",
+  "errorInvalidXtreamCodesResponseCheckThe": "Réponse Xtream Codes invalide. Vérifiez l’adresse du serveur.",
+  "errorEnterYourUsernameAndPassword": "Renseignez le nom d’utilisateur et le mot de passe.",
+  "errorEnterAnHttpSServerUrl": "Entrez une URL de serveur HTTP(S) sans identifiants ni paramètres.",
+  "errorRedirectRefusedEnterTheFinalServer": "Redirection refusée. Saisissez l’adresse finale du serveur.",
+  "errorServerUnavailableHttpCode": "Serveur indisponible (HTTP {code}).",
+  "@errorServerUnavailableHttpCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorServerResponseTooLarge": "Réponse du serveur trop volumineuse.",
+  "errorServerTimedOut": "Le serveur ne répond pas dans le délai prévu.",
+  "errorCouldNotVerifyTheServerCertificate": "Certificat du serveur non vérifiable.",
+  "errorServerUnreachableCheckTheAddressAnd": "Serveur inaccessible. Vérifiez l’adresse et le réseau.",
+  "errorThisXtreamCodesProfileHasExpired": "Ce profil Xtream Codes a expiré.",
+  "errorThisProfileIsDisabledOrSuspended": "Ce profil est désactivé ou suspendu.",
+  "errorLibraryTooLarge": "Catalogue trop volumineux."
+}

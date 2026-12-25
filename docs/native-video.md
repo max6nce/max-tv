@@ -1,11 +1,10 @@
-# Max TV v0.1.0-beta.1 · Native video sources and replacement
+# Max TV v0.2.0-beta.1 · Native video sources and replacement
 
 Max TV is GPL-3.0-only. This software uses FFmpeg under LGPL-3.0-or-later.
-The [release page](https://github.com/max6nce/max-tv/releases/tag/v0.1.0-beta.1)
+The [release page](https://github.com/max6nce/max-tv/releases/tag/v0.2.0-beta.1)
 offers the application source, the native sources, build scripts and notices
 alongside the Windows and Android binaries, free of charge. Keep those
-downloads available together. Linux uses system libmpv and is not shipped
-in this release.
+downloads available together. The Linux build uses system libmpv.
 
 [Source URLs and SHA-256 lock](../tool/video-lock.json) ·
 [Component notices](third-party/native-video.txt) ·
@@ -132,6 +131,8 @@ not run on physical devices.
 
 ### Linux
 
-Linux remains in the source tree and CI. The Linux target links the system
-libmpv. It does not contribute a binary to this beta. Recheck the contents
-and distribution terms of any future Linux package before publishing it.
+The Ubuntu 24.04 x64 package uses the system libmpv and FFmpeg. Install
+libmpv2 and its dependencies through the OS package manager. The player
+loads the installed shared libraries at runtime. Replace them with compatible
+builds through the package manager and restart Max TV. The archive includes
+the app, Flutter, plugins, SQLite, their notices and the D-Bus plugin sources.

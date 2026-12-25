@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:max_tv/data/catalog.dart';
@@ -11,6 +13,12 @@ class EmptyCatalog extends Catalog {
   const EmptyCatalog() : super(':memory:');
   @override
   Future<void> initialize() async {}
+  @override
+  Future<Map<String, String>> preferences() async => {'language': 'fr'};
+  @override
+  Future<Map<int, String>> viewers() async => {1: ''};
+  @override
+  Future<void> preference(String key, String value) async {}
   @override
   Future<String?> appearance() async => null;
   @override
@@ -43,6 +51,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Navigation directionnelle, langue et retour en mode système', (tester) async {
+    await launch(tester, const Size(1280, 720));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.text('Aucune playlist importée'), findsOneWidget);
+    await tap(tester, Section.settings.key);
+    await tap(tester, const ValueKey('language-en'));
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Continue watching'), findsOneWidget);
+    tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tap(tester, const ValueKey('language-system'));
+    expect(find.text('Apparence'), findsOneWidget);
+  });
+
   testWidgets('Accueil vide et réglages sans création de client HTTP Dart', (tester) async {
     var count = 0;
     await HttpOverrides.runZoned(
@@ -66,7 +90,7 @@ void main() {
     Size(960, 720),
     Size(1280, 800),
   ]) {
-    testWidgets('État vide et six rubriques accessibles sur $size', (tester) async {
+    testWidgets('État vide et rubriques accessibles sur $size', (tester) async {
       await launch(tester, size);
       expect(find.byType(size.width < 680 ? MobileMenu : SideMenu), findsOneWidget);
       for (final section in [Section.live, Section.films, Section.series, Section.favorites]) {

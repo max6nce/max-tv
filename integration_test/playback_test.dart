@@ -1,4 +1,7 @@
 import 'dart:io';
+
+import 'package:max_tv/l10n/app_localizations.dart';
+
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -125,6 +128,12 @@ void main() {
       }
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           home: RepaintBoundary(
             key: const ValueKey('frame'),
             child: PlayerView(key: ValueKey(item.id), channel: item, catalog: db),

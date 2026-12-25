@@ -12,33 +12,41 @@ Max TV is an open-source IPTV player built with Flutter and Dart. It organizes l
 
 - Import M3U/M3U8 playlists from a URL or a local file.
 - Manage multiple Xtream Codes profiles with live TV, films, series, episodes, and the XMLTV now-and-next guide.
-- Search the catalog, browse categories, and save favorites.
-- Play video in full screen, choose the available audio, subtitle, and quality tracks, and load local SRT or VTT subtitles.
-- Resume films and episodes and reconnect automatically after playback interruptions.
-- Use light and dark themes. Profiles, favorites, and playback history are stored in an encrypted local catalog.
+- Search the catalog globally across channels, films, and series, browse categories, and save favorites.
+- Play video in full screen or Picture-in-Picture, choose the available audio, subtitle, and quality tracks, and load local SRT or VTT subtitles.
+- Resume films and episodes exactly, continue to the next episode automatically, and reconnect after playback interruptions.
+- Follow the current playback in the "Continue watching" tab with posters and progress bars.
+- Create several user profiles, each with its own favorites and watch history.
+- Use light, dark, and system themes with customizable accent colors.
+- Switch between French and English, or follow the system language.
+- Use the same APK on Android mobile, Android TV, and Google TV, with full remote-control navigation.
+- Profiles, favorites, and playback history are stored in an encrypted local catalog. No ads and no telemetry.
 
 ## Platforms
 
 | Platform | Validation |
 | --- | --- |
 | Windows x64 | Tested on Windows 11, including playback and the Inno Setup install and uninstall cycle |
-| Android | Catalog and playback tested on an API 37 emulator. The signed build still needs a physical-device test |
+| Android, Android TV, Google TV | Catalog and playback tested on an API 37 emulator. The same APK covers mobile and TV. The signed build still needs a physical-device test |
 | Linux x64 | Release build and catalog integration tests passed on Ubuntu 24.04 in CI |
 
 [Validation report](docs/validation-beta-1.md) · [GitHub Actions](https://github.com/max6nce/max-tv/actions/workflows/beta.yml)
 
 ## Download
 
-Use the `v0.1.0-beta.1` prerelease for testing on Windows and Android.
+Use the `v0.2.0-beta.1` prerelease for testing on Windows and Android.
 
 | Platform | Download | Installation |
 | --- | --- | --- |
-| Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-Setup.exe) | Run the installer and open Max TV from the Start menu. |
-| Android | [Signed Release APK](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-0.1.0-beta.1-android-signed.apk) | Open the APK on your device. If a debug version is installed, save your provider settings before removing it. Android requires the same signing certificate for an update. |
+| Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-Setup.exe) | Run the installer and open Max TV from the Start menu. |
+| Android, Android TV, Google TV | [Signed Release APK](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-android-signed.apk) | Open the APK on your device. If a debug version is installed, save your provider settings before removing it. Android requires the same signing certificate for an update. |
+| Linux x64 | [TAR archive](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-linux-x64.tar.gz) | Extract with permissions preserved and run `./max_tv`. The session needs libmpv, GTK, and a secrets service. |
 
-Linux remains available to build from source. Max TV uses FFmpeg under LGPLv3 or later. [Video sources](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-native-sources.zip) · [Licenses and library replacement](docs/native-video.md)
+Data from v0.1.0-beta.1 is migrated automatically: playlists, favorites, and resume positions move to the main profile.
 
-[Release notes](https://github.com/max6nce/max-tv/releases/tag/v0.1.0-beta.1) · [SHA-256 checksums](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) · [Platform setup and prerequisites](docs/guide.fr.md#préparation)
+Max TV uses FFmpeg under LGPLv3 or later. [Video sources](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-native-sources.zip) · [Licenses and library replacement](docs/native-video.md)
+
+[Release notes](https://github.com/max6nce/max-tv/releases/tag/v0.2.0-beta.1) · [SHA-256 checksums](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/SHA256SUMS.txt) · [Platform setup and prerequisites](docs/guide.fr.md#préparation)
 
 ## Run from source
 

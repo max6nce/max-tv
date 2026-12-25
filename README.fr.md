@@ -12,33 +12,41 @@ Max TV est un lecteur IPTV libre développé avec Flutter et Dart. Il organise l
 
 - Import de playlists M3U/M3U8 par URL ou fichier local.
 - Gestion de plusieurs profils Xtream Codes avec direct, films, séries, épisodes et programmes actuel et suivant du guide XMLTV.
-- Recherche dans le catalogue, navigation par catégorie et favoris.
-- Lecture en plein écran, sélection des pistes audio, des sous-titres et de la qualité disponibles, et import de sous-titres SRT ou VTT.
-- Reprise des films et des épisodes et reconnexion automatique après une interruption.
-- Thèmes clair et sombre. Profils, favoris et historique de lecture conservés dans un catalogue local chiffré.
+- Recherche globale parmi les chaînes, films et séries, navigation par catégorie et favoris.
+- Lecture en plein écran ou en incrustation Picture-in-Picture, sélection des pistes audio, des sous-titres et de la qualité disponibles, et import de sous-titres SRT ou VTT.
+- Reprise exacte des films et des épisodes, enchaînement automatique de l’épisode suivant et reconnexion après une interruption.
+- Onglet « En cours de visionnage » avec affiches, barres de progression et retrait d’un contenu.
+- Plusieurs profils utilisateurs avec favoris et historiques indépendants.
+- Thèmes clair, sombre et système, avec couleurs d’accent personnalisables.
+- Français et anglais intégrés, ou langue du système détectée automatiquement.
+- Un seul APK pour Android mobile, Android TV et Google TV, avec une navigation complète à la télécommande.
+- Profils, favoris et historique de lecture conservés dans un catalogue local chiffré. Aucune publicité et aucune télémétrie.
 
 ## Plateformes
 
 | Plateforme | Validation |
 | --- | --- |
 | Windows x64 | Testé sous Windows 11, avec lecture et cycle d’installation et de désinstallation Inno Setup |
-| Android | Catalogue et lecture testés sur un émulateur API 37. L’APK signé reste à tester sur un appareil physique |
+| Android, Android TV, Google TV | Catalogue et lecture testés sur un émulateur API 37. Le même APK couvre le mobile et la TV. L’APK signé reste à tester sur un appareil physique |
 | Linux x64 | Compilation Release et tests d’intégration du catalogue réussis en CI sur Ubuntu 24.04 |
 
 [Rapport de validation](docs/validation-beta-1.md) · [GitHub Actions](https://github.com/max6nce/max-tv/actions/workflows/beta.yml)
 
 ## Téléchargement
 
-La préversion `v0.1.0-beta.1` est destinée aux essais sous Windows et Android.
+La préversion `v0.2.0-beta.1` est destinée aux essais sous Windows et Android.
 
 | Plateforme | Téléchargement | Installation |
 | --- | --- | --- |
-| Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-Setup.exe) | Lancez l’installateur, puis ouvrez Max TV depuis le menu Démarrer. |
-| Android | [APK Release signé](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-0.1.0-beta.1-android-signed.apk) | Ouvrez l’APK sur l’appareil. Si une version de débogage est installée, conservez vos paramètres fournisseur avant de la retirer. Android exige le même certificat pour une mise à jour. |
+| Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-Setup.exe) | Lancez l’installateur, puis ouvrez Max TV depuis le menu Démarrer. |
+| Android, Android TV, Google TV | [APK Release signé](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-android-signed.apk) | Ouvrez l’APK sur l’appareil. Si une version de débogage est installée, conservez vos paramètres fournisseur avant de la retirer. Android exige le même certificat pour une mise à jour. |
+| Linux x64 | [Archive TAR](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-linux-x64.tar.gz) | Extrayez en conservant les permissions puis lancez `./max_tv`. La session doit disposer de libmpv, GTK et d’un service de secrets. |
 
-Linux reste compilable depuis les sources. Max TV utilise FFmpeg sous LGPLv3 ou ultérieure. [Sources vidéo](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-native-sources.zip) · [Licences et remplacement des bibliothèques](docs/native-video.md)
+Les données de la v0.1.0-beta.1 sont migrées automatiquement : playlists, favoris et reprises passent dans le profil principal.
 
-[Notes de version](https://github.com/max6nce/max-tv/releases/tag/v0.1.0-beta.1) · [Sommes SHA-256](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) · [Préparation et prérequis](docs/guide.fr.md#préparation)
+Max TV utilise FFmpeg sous LGPLv3 ou ultérieure. [Sources vidéo](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-native-sources.zip) · [Licences et remplacement des bibliothèques](docs/native-video.md)
+
+[Notes de version](https://github.com/max6nce/max-tv/releases/tag/v0.2.0-beta.1) · [Sommes SHA-256](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/SHA256SUMS.txt) · [Préparation et prérequis](docs/guide.fr.md#préparation)
 
 ## Lancement depuis les sources
 

@@ -1,5 +1,31 @@
 # Changelog · Historique des versions
 
+## 0.2.0-beta.1+3 · Release candidate / Candidat
+
+### English
+
+- Added a complete French and English translation with a language selector and automatic system language detection.
+- Added a "Continue watching" tab with posters, progress bars, exact resume, and the ability to remove an item.
+- Added Android TV and Google TV compatibility in the same APK, with a remote-friendly interface, a visible focus indicator, and a home banner.
+- Added automatic next-episode playback with an option to disable it.
+- Added multiple user profiles with independent favorites and watch history.
+- Added Picture-in-Picture on compatible Android devices.
+- Added customizable accent colors alongside the light, dark, and system themes.
+- Added global search across channels, movies, and series.
+- Kept existing data, playlists, favorites, and resume positions. No telemetry and no third-party dependencies.
+
+### Français
+
+- Traduction complète en français et en anglais, avec un sélecteur de langue et la détection automatique de la langue système.
+- Nouvel onglet « En cours de visionnage » avec affiches, barre de progression, reprise exacte et retrait d’un contenu.
+- Compatibilité Android TV et Google TV dans le même APK, avec une interface adaptée aux grands écrans, un indicateur de sélection visible et une bannière sur l’accueil.
+- Lecture automatique de l’épisode suivant, désactivable dans les paramètres.
+- Plusieurs profils utilisateurs avec favoris et historiques indépendants.
+- Mode Picture-in-Picture sur les appareils Android compatibles.
+- Couleurs d’accent personnalisables en complément des thèmes clair, sombre et système.
+- Recherche globale parmi les chaînes, films et séries.
+- Données, playlists, favoris et reprises conservées. Aucune télémétrie ni nouvelle dépendance tierce.
+
 ## 0.1.0-beta.1+2 · Release candidate / Candidat
 
 ### English

@@ -60,7 +60,7 @@ class ChannelTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitle = [
-      item.group,
+      context.t.local(item.group),
       ?item.attributes['tvg-language'],
       ?item.attributes['tvg-country'],
     ].join(' · ');
@@ -95,7 +95,7 @@ class ChannelTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.title,
+                      context.t.title(item.title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
@@ -124,8 +124,8 @@ class ChannelTile extends StatelessWidget {
                       if (p.end.isAfter(now))
                         Text(
                           p.start.isAfter(now)
-                              ? 'Ensuite · ${p.time}  ${p.title}'
-                              : 'En cours · ${p.title}',
+                              ? '${context.t.nextProgram} · ${p.time}  ${p.title}'
+                              : '${context.t.resume} · ${p.title}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -140,7 +140,7 @@ class ChannelTile extends StatelessWidget {
               ),
               IconButton(
                 key: ValueKey('favorite-${item.id}'),
-                tooltip: saved ? 'Retirer des favoris' : 'Ajouter aux favoris',
+                tooltip: saved ? context.t.unfavorite : context.t.favorite,
                 onPressed: toggle,
                 icon: Icon(
                   saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -148,7 +148,7 @@ class ChannelTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Informations',
+                tooltip: context.t.details,
                 icon: const Icon(Icons.info_outline_rounded),
                 onPressed: () => showDetails(context, item, play),
               ),

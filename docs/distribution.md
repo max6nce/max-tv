@@ -197,6 +197,7 @@ et les notices modifiées avant d’actualiser les fichiers de référence.
    clés des tests amont Mbed TLS et conserve les sources de la bibliothèque.
    Garder les deux archives, les notices, les instructions et les empreintes
    accessibles à côté des exécutables.
-3. Pour cette bêta, publier seulement l’installateur Windows x64 et l’APK
-   Release signé avec les fichiers d’accompagnement. Vérifier leurs SHA-256
-   après transfert. Linux reste dans les sources et en CI pour une autre version.
+3. Après validation, joindre l’installateur Windows x64, l’APK signé pour
+   Android et Android TV et l’archive Ubuntu x64 validée avec les notices et
+   les sources. Vérifier les SHA-256 après transfert. Le job Linux vérifie
+   les dépendances et le démarrage du lanceur extrait sous Xvfb.

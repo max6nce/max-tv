@@ -7,30 +7,30 @@ import 'package:media_kit/media_kit.dart';
 
 import '../core/theme.dart';
 
-String videoLabel(VideoTrack video, int index) {
+String videoLabel(VideoTrack video, int index, AppLocalizations t) {
   final height = video.h;
   final bitrate = video.bitrate;
   return [
-    if (height != null && height > 0) '${height}p' else 'Vidéo $index',
+    if (height != null && height > 0) '${height}p' else '${t.video} $index',
     if (bitrate != null && bitrate > 0) '${(bitrate / 1000).round()} kbit/s',
     if (video.codec != null) video.codec!.toUpperCase(),
   ].join('  ·  ');
 }
 
-String _name(String? language, String? title, int index) {
+String _name(AppLocalizations t, String? language, String? title, int index) {
   final labels = [
     language,
     title,
   ].whereType<String>().where((s) => s.isNotEmpty && !s.contains('://') && !s.contains('='));
-  return labels.isEmpty ? 'Piste $index' : labels.join('  ·  ');
+  return labels.isEmpty ? '${t.track} $index' : labels.join('  ·  ');
 }
 
-Future<void> _externalSubtitle(Player player) async {
+Future<void> _externalSubtitle(Player player, AppLocalizations t) async {
   final file = await openFile(
     acceptedTypeGroups: Platform.isAndroid
         ? const []
-        : const [
-            XTypeGroup(label: 'Sous-titres', extensions: ['srt', 'vtt']),
+        : [
+            XTypeGroup(label: t.subtitles, extensions: ['srt', 'vtt']),
           ],
   );
   if (file == null) return;
@@ -40,7 +40,7 @@ Future<void> _externalSubtitle(Player player) async {
   }
   final text = utf8.decode(await file.readAsBytes());
   if (!text.contains('-->')) throw const FormatException();
-  await player.setSubtitleTrack(SubtitleTrack.data(text, title: 'Fichier local'));
+  await player.setSubtitleTrack(SubtitleTrack.data(text, title: t.localFile));
 }
 
 class PlayerOptions extends StatelessWidget {
@@ -91,19 +91,19 @@ class PlayerOptions extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 16),
         children: [
           ListTile(
-            title: const Text(
-              'Options de lecture',
+            title: Text(
+              context.t.options,
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
             trailing: IconButton(
-              tooltip: 'Fermer',
+              tooltip: context.t.close,
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.close),
             ),
           ),
           ListTile(
             leading: Icon(cover ? Icons.fit_screen_rounded : Icons.crop_free_rounded),
-            title: Text(cover ? 'Ajuster à l’écran' : 'Remplir l’écran'),
+            title: Text(cover ? context.t.fit : context.t.cover),
             onTap: () {
               Navigator.pop(context);
               onFit();
@@ -112,59 +112,59 @@ class PlayerOptions extends StatelessWidget {
           if (state.duration > Duration.zero)
             ListTile(
               leading: const Icon(Icons.replay_rounded),
-              title: const Text('Reprendre au début'),
+              title: Text(context.t.restart),
               onTap: () => Navigator.pop(context, () => player.seek(Duration.zero)),
             ),
-          heading('Qualité vidéo'),
+          heading(context.t.quality),
           choice(
             'video-auto',
-            'Automatique',
+            context.t.auto,
             state.track.video.id == 'auto',
             () => player.setVideoTrack(VideoTrack.auto()),
           ),
           for (final (i, video) in videos.indexed)
             choice(
               'video-track-$i',
-              videoLabel(video, i + 1),
+              videoLabel(video, i + 1, context.t),
               state.track.video.id == video.id,
               () => player.setVideoTrack(video),
             ),
           if (videos.isEmpty && state.height != null)
-            ListTile(title: Text('Image reçue · ${state.height}p')),
-          heading('Piste audio'),
+            ListTile(title: Text('${context.t.resolution} · ${state.height}p')),
+          heading(context.t.audio),
           choice(
             'audio-auto',
-            'Automatique',
+            context.t.auto,
             state.track.audio.id == 'auto',
             () => player.setAudioTrack(AudioTrack.auto()),
           ),
           for (final (i, audio) in audios.indexed)
             choice(
               'audio-track-$i',
-              _name(audio.language, audio.title, i + 1),
+              _name(context.t, audio.language, audio.title, i + 1),
               state.track.audio.id == audio.id,
               () => player.setAudioTrack(audio),
             ),
-          if (audios.isEmpty) const ListTile(title: Text('Aucune piste audio détectée')),
-          heading('Sous-titres'),
+          if (audios.isEmpty) ListTile(title: Text(context.t.noAudio)),
+          heading(context.t.subtitles),
           choice(
             'subtitle-off',
-            'Désactivés',
+            context.t.off,
             state.track.subtitle.id == 'no',
             () => player.setSubtitleTrack(SubtitleTrack.no()),
           ),
           for (final (i, subtitle) in subtitles.indexed)
             choice(
               'subtitle-track-$i',
-              _name(subtitle.language, subtitle.title, i + 1),
+              _name(context.t, subtitle.language, subtitle.title, i + 1),
               state.track.subtitle.id == subtitle.id,
               () => player.setSubtitleTrack(subtitle),
             ),
           ListTile(
             leading: const Icon(Icons.subtitles_outlined),
-            title: const Text('Charger un fichier SRT ou VTT'),
-            subtitle: const Text('UTF-8 · 2 Mio maximum'),
-            onTap: () => Navigator.pop(context, () => _externalSubtitle(player)),
+            title: Text(context.t.loadSubs),
+            subtitle: Text(context.t.subLimit),
+            onTap: () => Navigator.pop(context, () => _externalSubtitle(player, context.t)),
           ),
         ],
       ),
