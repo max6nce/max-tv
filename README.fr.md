@@ -39,8 +39,8 @@ La préversion `v0.2.0-beta.1` est destinée aux essais sous Windows et Android.
 | Plateforme | Téléchargement | Installation |
 | --- | --- | --- |
 | Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-Setup.exe) | Lancez l’installateur, puis ouvrez Max TV depuis le menu Démarrer. |
-| Android, Android TV, Google TV | [APK Release signé](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1+3-android-signed.apk) | Ouvrez l’APK sur l’appareil. Si une version de débogage est installée, conservez vos paramètres fournisseur avant de la retirer. Android exige le même certificat pour une mise à jour. |
-| Linux x64 | [Archive TAR](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1+3-linux-x64.tar.gz) | Extrayez en conservant les permissions puis lancez `./max_tv`. La session doit disposer de libmpv, GTK et d’un service de secrets. |
+| Android, Android TV, Google TV | [APK Release signé](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-android-signed.apk) | Ouvrez l’APK sur l’appareil. Si une version de débogage est installée, conservez vos paramètres fournisseur avant de la retirer. Android exige le même certificat pour une mise à jour. |
+| Linux x64 | [Archive TAR](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-linux-x64.tar.gz) | Extrayez en conservant les permissions puis lancez `./max_tv`. La session doit disposer de libmpv, GTK et d’un service de secrets. |
 
 Les données de la v0.1.0-beta.1 sont migrées automatiquement : playlists, favoris et reprises passent dans le profil principal.
 
