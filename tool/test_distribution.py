@@ -107,3 +107,56 @@ class ReleaseTests(unittest.TestCase):
             with tarfile.open(bundle) as archive:
                 self.assertEqual(archive.getmember(f"{distribute.PREFIX}/max_tv").mode, 0o755)
                 self.assertNotIn(f"{distribute.PREFIX}/lib/native_assets.json", archive.getnames())
+
+
+class IntegrationRunnerTests(unittest.TestCase):
+    """Only a launch that never ran a test may be retried."""
+
+    def outcome(self, output, code=1):
+        import contextlib
+        import io
+        import run_integration
+        result = type("Result", (), {"stdout": output, "returncode": code})()
+        with patch.object(run_integration.subprocess, "run", return_value=result), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return run_integration.attempt("device", [])
+
+    def test_passed(self):
+        self.assertEqual(self.outcome("00:44 +1: All tests passed!\n", 0), "passed")
+
+    def test_debug_service_never_started_is_retried(self):
+        self.assertEqual(self.outcome(
+            "Failed to load app_test.dart: Failed to start Dart Development Service\n"
+            "##[error]0 tests passed, 1 failed.\n"), "launch-failed")
+
+    def test_no_test_found_is_retried(self):
+        self.assertEqual(self.outcome("🎉 0 tests passed.\nNo tests were found.\n", 79), "launch-failed")
+
+    def test_failed_test_is_never_retried(self):
+        self.assertEqual(self.outcome("00:10 +0 -1: parcours\nExpected: true\n00:12 +3 -1: Some tests failed.\n"),
+                         "failed")
+
+    def test_test_ran_before_launch_failure_is_not_retried(self):
+        self.assertEqual(self.outcome("00:20 +1: premier OK\n00:30 +1 -1: deuxième\n3 tests passed, 1 failed.\n"),
+                         "failed")
+
+    def test_unknown_failure_is_not_retried(self):
+        self.assertEqual(self.outcome("Error: something else\n"), "failed")
+
+
+class KeyringSessionTests(unittest.TestCase):
+    def test_sessions_share_one_secret(self):
+        import contextlib
+        import io
+        import prevalidate
+        script = (licenses.ROOT / "tool" / "keyring-session.sh").read_text(encoding="utf-8")
+        # One secret per job: a later session must reopen the keyring an earlier one created.
+        self.assertIn('if [ ! -s "$KEYRING_SECRET_FILE" ]', script)
+        self.assertIn('gnome-keyring-daemon --unlock --components=secrets)', script)
+        self.assertNotIn("openssl rand -hex 32 | gnome-keyring-daemon", script)
+        self.assertNotIn("--start --unlock", script)
+        with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, {"KEYRING_SECRET_FILE": ""}):
+            command, env = prevalidate.linux_session("true")
+            self.assertEqual(command[-3:], ["bash", "-ec", "true"])
+            self.assertTrue(command[1].endswith("keyring-session.sh"))
+            self.assertTrue(Path(env["KEYRING_SECRET_FILE"]).is_absolute())

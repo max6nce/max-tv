@@ -87,24 +87,18 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: flutter test integration_test/app_test.dart -d emulator-5554
+          script: python tool/run_integration.py emulator-5554
       - if: matrix.target == 'android'
         run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
       - if: matrix.target == 'android'
         run: android/gradlew -p android :app:releaseModules
       - if: matrix.target == 'windows'
-        run: flutter test integration_test/app_test.dart -d windows
+        run: python tool/run_integration.py windows
       - if: matrix.target == 'windows'
         run: flutter build windows --release
       - if: matrix.target == 'linux'
         name: Parcours du catalogue sous Xvfb avec coffre éphémère
-        run: |
-          dbus-run-session -- xvfb-run -a bash -ec '
-            export XDG_RUNTIME_DIR="$(mktemp -d)"
-            eval "$(openssl rand -hex 32 | gnome-keyring-daemon --start --unlock --components=secrets)"
-            dbus-update-activation-environment DISPLAY XDG_RUNTIME_DIR
-            flutter test integration_test/app_test.dart -d linux
-          '
+        run: bash tool/keyring-session.sh python tool/run_integration.py linux
       - if: matrix.target == 'linux'
         run: flutter build linux --release
       - run: git diff --exit-code -- pubspec.lock
@@ -128,16 +122,9 @@ jobs:
           test -z "$(find "$folder/lib" -iname 'libmpv.so*' -o -iname 'libavcodec*.so*' | grep -v '_plugin.so' || true)"
           ldd "$folder/max_tv" | tee "$folder/dependencies"
           if grep -q 'not found' "$folder/dependencies"; then exit 1; fi
-          dbus-run-session -- xvfb-run -a bash -ec '
-            export XDG_RUNTIME_DIR="$(mktemp -d)"
-            eval "$(openssl rand -hex 32 | gnome-keyring-daemon --start --unlock --components=secrets)"
-            dbus-update-activation-environment DISPLAY XDG_RUNTIME_DIR
-            "$1/max_tv" &
-            pid=$!
-            sleep 7
-            kill -0 "$pid"
-            kill "$pid"
-          ' _ "$folder"
+          # Same job-wide keyring secret as the integration run above: the
+          # archive must open the catalog, not prompt for a keyring password.
+          bash tool/keyring-session.sh bash -ec '"$1/max_tv" & pid=$!; sleep 7; kill -0 "$pid"; kill "$pid"' _ "$folder"
           python tool/distribute.py source
       - if: >-
           (github.event_name == 'workflow_dispatch' && inputs.keep_artifacts) ||
