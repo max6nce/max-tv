@@ -39,12 +39,12 @@ Use the `v0.2.0-beta.1` prerelease for testing on Windows and Android.
 | Platform | Download | Installation |
 | --- | --- | --- |
 | Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-Setup.exe) | Run the installer and open Max TV from the Start menu. |
-| Android, Android TV, Google TV | [Signed Release APK](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-android-signed.apk) | Open the APK on your device. If a debug version is installed, save your provider settings before removing it. Android requires the same signing certificate for an update. |
-| Linux x64 | [TAR archive](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-linux-x64.tar.gz) | Extract with permissions preserved and run `./max_tv`. The session needs libmpv, GTK, and a secrets service. |
+| Android, Android TV, Google TV | [Signed Release APK](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1+3-android-signed.apk) | Open the APK on your device. If a debug version is installed, save your provider settings before removing it. Android requires the same signing certificate for an update. |
+| Linux x64 | [TAR archive](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1+3-linux-x64.tar.gz) | Extract with permissions preserved and run `./max_tv`. The session needs libmpv, GTK, and a secrets service. |
 
 Data from v0.1.0-beta.1 is migrated automatically: playlists, favorites, and resume positions move to the main profile.
 
-Max TV uses FFmpeg under LGPLv3 or later. [Video sources](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-native-sources.zip) · [Licenses and library replacement](docs/native-video.md)
+Max TV uses FFmpeg under LGPLv3 or later. [Video sources](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-native-sources.zip) · [Licenses and library replacement](docs/native-video.md)
 
 [Release notes](https://github.com/max6nce/max-tv/releases/tag/v0.2.0-beta.1) · [SHA-256 checksums](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/SHA256SUMS.txt) · [Platform setup and prerequisites](docs/guide.fr.md#préparation)
 

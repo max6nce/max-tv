@@ -108,14 +108,10 @@ def quick():
 def linux_session(command):
     """Ephemeral keyring session shared with the workflow (see keyring-session.sh).
 
-    Returns the command and the environment to run it with. The job-wide
-    secret lets a later session reopen the keyring an earlier one created,
-    instead of blocking on a prompt that cannot be answered headless.
+    The command runs in a throwaway HOME with its own unlocked keyring: the
+    user's real keyring is never read or modified, and nothing prompts.
     """
-    env = {"KEYRING_SECRET_FILE": os.environ.get("KEYRING_SECRET_FILE")
-           or str(ROOT / "build" / ".keyring-secret")}
-    Path(env["KEYRING_SECRET_FILE"]).parent.mkdir(parents=True, exist_ok=True)
-    return ["bash", str(ROOT / "tool" / "keyring-session.sh"), "bash", "-ec", command], env
+    return ["bash", str(ROOT / "tool" / "keyring-session.sh"), "bash", "-ec", command], {}
 
 
 def targeted_linux(device=None):

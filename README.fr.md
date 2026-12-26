@@ -39,12 +39,12 @@ La préversion `v0.2.0-beta.1` est destinée aux essais sous Windows et Android.
 | Plateforme | Téléchargement | Installation |
 | --- | --- | --- |
 | Windows x64 | [Max-TV-Setup.exe](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-Setup.exe) | Lancez l’installateur, puis ouvrez Max TV depuis le menu Démarrer. |
-| Android, Android TV, Google TV | [APK Release signé](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-android-signed.apk) | Ouvrez l’APK sur l’appareil. Si une version de débogage est installée, conservez vos paramètres fournisseur avant de la retirer. Android exige le même certificat pour une mise à jour. |
-| Linux x64 | [Archive TAR](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1-linux-x64.tar.gz) | Extrayez en conservant les permissions puis lancez `./max_tv`. La session doit disposer de libmpv, GTK et d’un service de secrets. |
+| Android, Android TV, Google TV | [APK Release signé](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1+3-android-signed.apk) | Ouvrez l’APK sur l’appareil. Si une version de débogage est installée, conservez vos paramètres fournisseur avant de la retirer. Android exige le même certificat pour une mise à jour. |
+| Linux x64 | [Archive TAR](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-0.2.0-beta.1+3-linux-x64.tar.gz) | Extrayez en conservant les permissions puis lancez `./max_tv`. La session doit disposer de libmpv, GTK et d’un service de secrets. |
 
 Les données de la v0.1.0-beta.1 sont migrées automatiquement : playlists, favoris et reprises passent dans le profil principal.
 
-Max TV utilise FFmpeg sous LGPLv3 ou ultérieure. [Sources vidéo](https://github.com/max6nce/max-tv/releases/download/v0.1.0-beta.1/Max-TV-native-sources.zip) · [Licences et remplacement des bibliothèques](docs/native-video.md)
+Max TV utilise FFmpeg sous LGPLv3 ou ultérieure. [Sources vidéo](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/Max-TV-native-sources.zip) · [Licences et remplacement des bibliothèques](docs/native-video.md)
 
 [Notes de version](https://github.com/max6nce/max-tv/releases/tag/v0.2.0-beta.1) · [Sommes SHA-256](https://github.com/max6nce/max-tv/releases/download/v0.2.0-beta.1/SHA256SUMS.txt) · [Préparation et prérequis](docs/guide.fr.md#préparation)
 

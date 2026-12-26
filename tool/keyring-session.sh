@@ -3,10 +3,11 @@
 #
 # Usage: keyring-session.sh <command> [args...]
 #
-# Starts a private D-Bus session, a virtual X server and an unlocked GNOME
-# keyring, then runs the command inside it. Every call in the same job reuses
-# the job-wide secret, so the login keyring created by an earlier call is
-# unlocked again instead of prompting for a password that nobody can type.
+# Runs the command with a throwaway data home holding a private D-Bus session,
+# a virtual X server and an unlocked GNOME keyring. The user's real keyring is
+# never read, unlocked, modified or replaced, and no password prompt can reach
+# a display. Build caches keep using the real home through their own variables
+# so nothing is downloaded again.
 set -euo pipefail
 
 if [ "$#" -eq 0 ]; then
@@ -14,16 +15,36 @@ if [ "$#" -eq 0 ]; then
   exit 2
 fi
 
-KEYRING_SECRET_FILE="${KEYRING_SECRET_FILE:-${RUNNER_TEMP:-$(mktemp -d)}/max-tv-keyring-secret}"
-if [ ! -s "$KEYRING_SECRET_FILE" ]; then
-  (umask 077 && openssl rand -hex 32 > "$KEYRING_SECRET_FILE")
-fi
-export KEYRING_SECRET_FILE
+real_home="$HOME"
+scratch="$(mktemp -d)"
+chmod 700 "$scratch"
+cleanup() { rm -rf "$scratch"; }
+trap cleanup EXIT INT TERM
 
-exec dbus-run-session -- xvfb-run -a bash -ec '
+# Throwaway locations: the keyring lives under XDG_DATA_HOME, the D-Bus socket
+# and the keyring control directory under XDG_RUNTIME_DIR, the home itself in a
+# scratch directory.
+export HOME="$scratch/home"
+export XDG_RUNTIME_DIR="$scratch/xdg"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_STATE_HOME="$HOME/.local/state"
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+
+# Build caches stay in the real home through their own variables.
+export PUB_CACHE="${PUB_CACHE:-$real_home/.pub-cache}"
+export GRADLE_USER_HOME="${GRADLE_USER_HOME:-$real_home/.gradle}"
+export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$real_home/.android}"
+export FLUTTER_CONFIG_DIR="${FLUTTER_CONFIG_DIR:-$real_home/.config/flutter}"
+
+# No exec here: the EXIT trap must survive to delete the scratch directory.
+dbus-run-session -- xvfb-run -a bash -ec '
   set -euo pipefail
-  export XDG_RUNTIME_DIR="$(mktemp -d)"
-  eval "$(cat "$KEYRING_SECRET_FILE" | gnome-keyring-daemon --unlock --components=secrets)"
+  # Fresh keyring in the throwaway data home, unlocked with a throwaway secret.
+  secret="$(openssl rand -hex 32)"
+  eval "$(printf "%s\n" "$secret" | gnome-keyring-daemon --unlock --components=secrets)"
   eval "$(gnome-keyring-daemon --start --components=secrets)"
   exec "$@"
 ' _ "$@"

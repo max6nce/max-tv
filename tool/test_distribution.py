@@ -145,18 +145,22 @@ class IntegrationRunnerTests(unittest.TestCase):
 
 
 class KeyringSessionTests(unittest.TestCase):
-    def test_sessions_share_one_secret(self):
-        import contextlib
-        import io
+    def test_session_never_touches_the_real_keyring(self):
         import prevalidate
         script = (licenses.ROOT / "tool" / "keyring-session.sh").read_text(encoding="utf-8")
-        # One secret per job: a later session must reopen the keyring an earlier one created.
-        self.assertIn('if [ ! -s "$KEYRING_SECRET_FILE" ]', script)
-        self.assertIn('gnome-keyring-daemon --unlock --components=secrets)', script)
-        self.assertNotIn("openssl rand -hex 32 | gnome-keyring-daemon", script)
-        self.assertNotIn("--start --unlock", script)
-        with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, {"KEYRING_SECRET_FILE": ""}):
-            command, env = prevalidate.linux_session("true")
-            self.assertEqual(command[-3:], ["bash", "-ec", "true"])
-            self.assertTrue(command[1].endswith("keyring-session.sh"))
-            self.assertTrue(Path(env["KEYRING_SECRET_FILE"]).is_absolute())
+        # Throwaway HOME and data home: the real keyring is never read or written.
+        self.assertIn('export HOME="$scratch/home"', script)
+        self.assertIn('export XDG_DATA_HOME="$HOME/.local/share"', script)
+        self.assertIn('export XDG_RUNTIME_DIR="$scratch/xdg"', script)
+        # The scratch directory is deleted on exit; exec would drop the trap.
+        self.assertIn('trap cleanup EXIT INT TERM', script)
+        self.assertNotIn("\nexec dbus-run-session", script)
+        # Fresh secret per session, never stored on disk.
+        self.assertIn('secret="$(openssl rand -hex 32)"', script)
+        self.assertNotIn("KEYRING_SECRET_FILE", script)
+        # Build caches keep using the real home so nothing is downloaded again.
+        self.assertIn('PUB_CACHE="${PUB_CACHE:-$real_home/.pub-cache}"', script)
+        command, env = prevalidate.linux_session("true")
+        self.assertEqual(command[-3:], ["bash", "-ec", "true"])
+        self.assertTrue(command[1].endswith("keyring-session.sh"))
+        self.assertEqual(env, {})
